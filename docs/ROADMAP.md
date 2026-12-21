@@ -45,7 +45,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 2. Commit awal `docs: dokumen perencanaan awal` yang hanya berisi `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `docs/`
 3. Buat branch `fase-0-fondasi`
 
-- [ ] **0.1** `chore: inisialisasi proyek next.js typescript tailwind`
+- [x] **0.1** `chore: inisialisasi proyek next.js typescript tailwind`
   - Kerjakan: `create-next-app` (App Router, TS, Tailwind, ESLint, `src/`) di folder sementara, lalu pindahkan hasilnya ke root repo tanpa menimpa `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `docs/`. Jika `create-next-app` membuat `AGENTS.md`/`CLAUDE.md` sendiri, buang versi bawaannya. Tambahkan Prettier, `.editorconfig`, `.env.example`
   - Selesai bila: `npm run dev` menampilkan halaman awal; `npm run lint` lulus; dokumen proyek (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/`) tidak berubah
 - [ ] **0.2** `chore: siapkan vitest dan playwright`

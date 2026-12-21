@@ -12,3 +12,12 @@ CLAUDE.md
 # hasil generate
 src/lib/supabase/types.ts
 supabase/.temp
+
+# hasil test
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# cache alat lokal (sudah di .git/info/exclude)
+.impeccable
