@@ -48,7 +48,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.1** `chore: inisialisasi proyek next.js typescript tailwind`
   - Kerjakan: `create-next-app` (App Router, TS, Tailwind, ESLint, `src/`) di folder sementara, lalu pindahkan hasilnya ke root repo tanpa menimpa `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `docs/`. Jika `create-next-app` membuat `AGENTS.md`/`CLAUDE.md` sendiri, buang versi bawaannya. Tambahkan Prettier, `.editorconfig`, `.env.example`
   - Selesai bila: `npm run dev` menampilkan halaman awal; `npm run lint` lulus; dokumen proyek (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/`) tidak berubah
-- [ ] **0.2** `chore: siapkan vitest dan playwright`
+- [x] **0.2** `chore: siapkan vitest dan playwright`
   - Kerjakan: Vitest + `tests/unit/sanity.test.ts`; Playwright dengan proyek viewport 390×844; script `test`, `test:e2e`, `typecheck` di `package.json`
   - Selesai bila: `npm run test` dan `npm run test:e2e` lulus
 - [ ] **0.3** `feat(ui): token tema terang malam dan 9 mood`

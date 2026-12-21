@@ -1,0 +1,142 @@
+/*
+ * Token tema feelette (SYSTEM_DESIGN §6). Satu-satunya tempat nilai warna mentah.
+ * Komponen memakai kelas Tailwind dari globals.css (bg-card, text-ink, bg-mood-bg, ...).
+ */
+
+/* ---------- tema dasar ---------- */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --page: #f9d5e0;
+  --card: #fff6f9;
+  --ink: #2a1f24;
+  --body: #4a3440;
+  --sub: #6b4a57;
+  --accent: #b8336a;
+  --line: #2a1f24;
+  --dash: #d9a3b6;
+  --btn: #2a1f24;
+  --btn-text: #fff6f9;
+  --danger: #a3261a;
+  /* teks di atas warna pastel mood selalu gelap, di kedua tema */
+  --on-mood: #2a1f24;
+
+  --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
+  --page-pattern-size: 7px 7px;
+  --page-pattern-position: 0 0;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #1f2140;
+  --card: #2c2f55;
+  --ink: #f4f1fa;
+  --body: #ddd8ee;
+  --sub: #c9c4e0;
+  --accent: #f5b9cf;
+  --line: #c9c4e0;
+  --dash: #5a5e96;
+  --btn: #f5b9cf;
+  --btn-text: #1f2140;
+  --danger: #e8796b;
+  --on-mood: #2a1f24;
+
+  --page-pattern:
+    radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),
+    radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1.4px);
+  --page-pattern-size: 23px 23px, 31px 31px;
+  --page-pattern-position: 0 0, 11px 13px;
+}
+
+/* ---------- 9 mood ---------- */
+
+[data-mood="bahagia"] {
+  --m-bg: #f7c6d6;
+  --m-dot: #ef6f9a;
+  --m-accent: #a8285c;
+}
+[data-mood="senang"] {
+  --m-bg: #f9d5e0;
+  --m-dot: #f7a8c2;
+  --m-accent: #b8336a;
+}
+[data-mood="bersyukur"] {
+  --m-bg: #fbf0cc;
+  --m-dot: #f4d77a;
+  --m-accent: #7a5c06;
+}
+[data-mood="biasa"] {
+  --m-bg: #f6eee6;
+  --m-dot: #e3d3c3;
+  --m-accent: #6e5848;
+}
+[data-mood="lelah"] {
+  --m-bg: #e3e9e1;
+  --m-dot: #b5c4b1;
+  --m-accent: #465946;
+}
+[data-mood="cemas"] {
+  --m-bg: #ece6f5;
+  --m-dot: #c9b8e6;
+  --m-accent: #5e4390;
+}
+[data-mood="kesal"] {
+  --m-bg: #fbe3d6;
+  --m-dot: #f2a585;
+  --m-accent: #9a4220;
+}
+[data-mood="sedih"] {
+  --m-bg: #dce8f5;
+  --m-dot: #a9c6e8;
+  --m-accent: #2f4e78;
+}
+[data-mood="berat"] {
+  --m-bg: #c9d4e6;
+  --m-dot: #5e7aa8;
+  --m-accent: #26385e;
+}
+
+/* aksen versi malam: aksen terang terlalu gelap di atas latar malam */
+[data-theme="dark"] [data-mood="bahagia"] {
+  --m-accent: #ef6f9a;
+}
+[data-theme="dark"] [data-mood="senang"] {
+  --m-accent: #f7a8c2;
+}
+[data-theme="dark"] [data-mood="bersyukur"] {
+  --m-accent: #f4d77a;
+}
+[data-theme="dark"] [data-mood="biasa"] {
+  --m-accent: #e3d3c3;
+}
+[data-theme="dark"] [data-mood="lelah"] {
+  --m-accent: #b5c4b1;
+}
+[data-theme="dark"] [data-mood="cemas"] {
+  --m-accent: #c9b8e6;
+}
+[data-theme="dark"] [data-mood="kesal"] {
+  --m-accent: #f2a585;
+}
+[data-theme="dark"] [data-mood="sedih"] {
+  --m-accent: #a9c6e8;
+}
+[data-theme="dark"] [data-mood="berat"] {
+  --m-accent: #9db3da;
+}
+
+/*
+ * Permukaan & garis tepi bertema mood. Di malam latar tetap gelap dan warna mood
+ * hanya muncul lewat garis tepi dan aksen (MOOD-4), jadi komponen tidak perlu tahu mode.
+ */
+[data-mood] {
+  --m-surface: var(--m-bg);
+  --m-line: var(--line);
+}
+[data-theme="dark"] [data-mood] {
+  --m-surface: var(--card);
+  --m-line: var(--m-accent);
+}
