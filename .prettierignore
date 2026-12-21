@@ -1,0 +1,14 @@
+.next
+node_modules
+package-lock.json
+next-env.d.ts
+
+# dokumen proyek ditulis manual, jangan diformat ulang
+docs
+AGENTS.md
+CLAUDE.md
+.claude
+
+# hasil generate
+src/lib/supabase/types.ts
+supabase/.temp
