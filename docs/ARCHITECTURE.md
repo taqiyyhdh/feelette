@@ -47,16 +47,19 @@ feelette/
 │  │  │  ├─ pin/buat/page.tsx
 │  │  │  └─ kunci/page.tsx
 │  │  ├─ (app)/                # semua halaman yang butuh login + PIN
-│  │  │  ├─ layout.tsx         # garis jahitan + navigasi bawah
-│  │  │  ├─ page.tsx           # Tulis hari ini
-│  │  │  ├─ entri/
+│  │  │  ├─ layout.tsx         # kolom maks. 480 px
+│  │  │  ├─ (tabs)/            # 4 layar tab: garis jahitan + navigasi bawah
+│  │  │  │  ├─ layout.tsx
+│  │  │  │  ├─ page.tsx        # Tulis hari ini
+│  │  │  │  ├─ kalender/page.tsx
+│  │  │  │  ├─ arsip/page.tsx
+│  │  │  │  └─ pengaturan/page.tsx
+│  │  │  ├─ entri/             # tanpa navigasi bawah (sesuai mockup)
 │  │  │  │  ├─ baru/page.tsx
 │  │  │  │  └─ [id]/{page.tsx, edit/page.tsx}
-│  │  │  ├─ kalender/page.tsx
 │  │  │  ├─ rekap/page.tsx
 │  │  │  ├─ setahun-lalu/page.tsx
-│  │  │  ├─ arsip/page.tsx
-│  │  │  └─ pengaturan/{page.tsx, ganti-pin/page.tsx}
+│  │  │  └─ pengaturan/ganti-pin/page.tsx
 │  │  ├─ auth/callback/route.ts
 │  │  ├─ api/
 │  │  │  ├─ health/route.ts
@@ -76,7 +79,7 @@ feelette/
 │  │  ├─ pin/                  # actions, cookie fl_unlock, Keypad, useAutoLock
 │  │  ├─ settings/
 │  │  └─ demo/                 # (fase 7) seedDemo, DemoBanner
-│  ├─ components/ui/           # Button, IconButton, Sheet, Dialog, Toggle, Stitch, Chip
+│  ├─ components/ui/           # Button, IconButton, Sheet, Dialog, Toggle, Stitch, Chip, BottomNav, StatusCard
 │  ├─ lib/
 │  │  ├─ supabase/
 │  │  │  ├─ server.ts          # createServerClient (cookies)

@@ -54,7 +54,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.3** `feat(ui): token tema terang malam dan 9 mood`
   - Kerjakan: `src/styles/tokens.css`, `@theme inline` di `globals.css`, font via `next/font` (Gochi Hand, Fraunces, Plus Jakarta Sans), atribut `data-theme` di `<html>`
   - Selesai bila: halaman uji menampilkan 9 kartu mood yang benar di mode terang dan malam
-- [ ] **0.4** `feat(ui): komponen dasar dan motif mood`
+- [x] **0.4** `feat(ui): komponen dasar dan motif mood`
   - Kerjakan: `components/ui/` (Button, IconButton, Stitch, Chip, Toggle, Sheet, Dialog), `features/mood/constants.ts`, `features/mood/components/Motif.tsx` (8 motif SVG)
   - Selesai bila: semua komponen tampil di `/dev/ui` (route khusus dev, tidak ada di build produksi)
 - [ ] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
