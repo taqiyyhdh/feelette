@@ -20,7 +20,7 @@ Dokumen ini menjelaskan **struktur teknis**: stack, susunan folder, aturan lapis
 | Validasi | **Zod** | Satu skema untuk form dan Server Actions |
 | Tanggal | `date-fns` + `@date-fns/tz` | Konversi ke WIB yang konsisten |
 | PWA | Web App Manifest + service worker sederhana | Pasang ke layar utama, cache aset statis |
-| Test | Vitest, pgTAP (`supabase test db`), Playwright, axe-core | Lihat SYSTEM_DESIGN §10 |
+| Test | Vitest, pgTAP (`npm run test:db`, atau `supabase test db` bila ada Docker), Playwright, axe-core | Lihat SYSTEM_DESIGN §10 |
 | Lint/format | ESLint + Prettier | |
 | Hosting | **Vercel** (Hobby) | HTTPS, preview per branch, deploy otomatis dari GitHub |
 

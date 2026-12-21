@@ -429,7 +429,7 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 | Lapisan | Alat | Yang diuji |
 | --- | --- | --- |
 | Unit | Vitest | `todayWIB`, `toDateKeyWIB`, streak, grup mood, ekstraksi teks TipTap, skema Zod |
-| Database | SQL test (`supabase test db` / pgTAP) | RLS: pengguna B tidak bisa membaca atau mengubah data pengguna A; fungsi PIN & batas percobaan |
+| Database | SQL test pgTAP (`npm run test:db` ke proyek dev tanpa Docker; `supabase test db` bila ada Docker) | RLS: pengguna B tidak bisa membaca atau mengubah data pengguna A; fungsi PIN & batas percobaan |
 | E2E | Playwright (viewport 390×844) | buat PIN → tulis → baca → hapus; kunci otomatis; ganti tema |
 | Aksesibilitas | `@axe-core/playwright` | semua halaman MVP, mode terang dan malam |
 

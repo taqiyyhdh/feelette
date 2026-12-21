@@ -60,7 +60,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
   - Kerjakan: `app/(app)/layout.tsx` (garis jahitan, nav 4 menu, kolom maks. 480 px), `app/error.tsx`, `app/not-found.tsx` bertema
   - Selesai bila: berpindah antar halaman kosong lewat nav berjalan; tampil benar di 390×844
-- [ ] **0.6** `feat(db): skema awal dengan row level security`
+- [x] **0.6** `feat(db): skema awal dengan row level security`
   - Kerjakan: `supabase init`, `supabase migration new init` → `<timestamp>_init.sql` berisi enum, `profiles`, `entries`, `tags`, `entry_tags`, index, trigger `updated_at`, trigger buat `profiles` saat user baru, **dan** RLS + semua policy (SYSTEM_DESIGN §2.3) dalam satu migrasi; generate `src/lib/supabase/types.ts`
   - Selesai bila: `supabase db reset` (lokal) atau `supabase db push` (dev) berhasil; RLS aktif di semua tabel; `types.ts` ter-generate
 - [ ] **0.7** `test(db): test pgtap untuk row level security`

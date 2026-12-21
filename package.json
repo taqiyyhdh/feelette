@@ -12,7 +12,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:types": "supabase gen types --lang=typescript --remote --schema public > src/lib/supabase/types.ts"
+    "db:types": "supabase gen types --lang=typescript --remote --schema public > src/lib/supabase/types.ts",
+    "test:db": "node scripts/test-db.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
