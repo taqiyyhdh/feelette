@@ -33,7 +33,7 @@ Dokumen ini menjelaskan **struktur teknis**: stack, susunan folder, aturan lapis
 ```
 feelette/
 ├─ supabase/
-│  ├─ config.toml
+│  ├─ config.jsonc             # dibuat Supabase CLI v3 (`npx supabase init`)
 │  ├─ migrations/              # <timestamp>_init.sql, <timestamp>_pin.sql, <timestamp>_views.sql, ...
 │  ├─ tests/                   # pgTAP: rls.test.sql, pin.test.sql
 │  └─ seed.sql                 # data lokal + akun e2e (hanya lokal)

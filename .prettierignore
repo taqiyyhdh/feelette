@@ -12,6 +12,7 @@ CLAUDE.md
 # hasil generate
 src/lib/supabase/types.ts
 supabase/.temp
+supabase/.branches
 
 # hasil test
 test-results

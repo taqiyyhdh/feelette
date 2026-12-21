@@ -57,7 +57,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.4** `feat(ui): komponen dasar dan motif mood`
   - Kerjakan: `components/ui/` (Button, IconButton, Stitch, Chip, Toggle, Sheet, Dialog), `features/mood/constants.ts`, `features/mood/components/Motif.tsx` (8 motif SVG)
   - Selesai bila: semua komponen tampil di `/dev/ui` (route khusus dev, tidak ada di build produksi)
-- [ ] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
+- [x] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
   - Kerjakan: `app/(app)/layout.tsx` (garis jahitan, nav 4 menu, kolom maks. 480 px), `app/error.tsx`, `app/not-found.tsx` bertema
   - Selesai bila: berpindah antar halaman kosong lewat nav berjalan; tampil benar di 390×844
 - [ ] **0.6** `feat(db): skema awal dengan row level security`
