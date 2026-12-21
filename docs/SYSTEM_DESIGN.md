@@ -1,0 +1,415 @@
+# System Design — Feelette
+
+Dokumen ini menjelaskan **cara sistem bekerja**: model data, keamanan data (RLS), operasi server, alur penting, sistem tema, dan pengujian. Stack, struktur folder, dan deployment ada di `ARCHITECTURE.md`.
+
+---
+
+## 1. Gambaran umum
+
+```
+Browser (PWA, mobile-first)
+   │ HTTPS
+   ▼
+Vercel ─ Next.js
+   ├─ proxy.ts: refresh sesi Supabase + cek cookie PIN
+   ├─ Server Components: baca data (kalender, arsip, rekap)
+   ├─ Server Actions: tulis data (entri, mood, tag, PIN, pengaturan)
+   └─ Route Handlers: /auth/callback, /api/export (S), /api/health
+   │  @supabase/ssr (membawa JWT pengguna)
+   ▼
+Supabase
+   ├─ Auth: Google OAuth (+ anonymous sign-in untuk demo, fase 7)
+   └─ Postgres: tabel + Row Level Security + fungsi SQL
+```
+
+Prinsip:
+
+- **Keamanan di database.** Setiap tabel memakai RLS `user_id = auth.uid()`. Bug di kode aplikasi pun tidak bisa membuka data milik orang lain.
+- **Server-first.** Data dibaca di Server Components dan ditulis lewat Server Actions, dengan klien Supabase yang membawa sesi pengguna. Kunci *secret* (service role) hanya dipakai di skrip seed dan pembersihan demo, tidak pernah di request pengguna biasa.
+- **Satu sumber kebenaran untuk "hari".** Tanggal dikonversi ke WIB di aplikasi lalu disimpan sebagai `date_key date`.
+
+---
+
+## 2. Model data
+
+### 2.1 Relasi
+
+```
+auth.users 1 ── 1 profiles        (pengaturan)
+auth.users 1 ── 1 user_pins       (hash PIN, tidak bisa dibaca klien)
+auth.users 1 ── n entries n ── n tags   (lewat entry_tags)
+```
+
+### 2.2 Skema (migrasi SQL Supabase)
+
+```sql
+create extension if not exists pgcrypto;
+
+create type mood as enum
+  ('bahagia','senang','bersyukur','biasa','lelah','cemas','kesal','sedih','berat');
+create type theme_mode as enum ('light','dark','system');
+create type font_size  as enum ('small','medium','large');
+
+-- Pengaturan per pengguna
+create table profiles (
+  user_id           uuid primary key references auth.users on delete cascade,
+  display_name      text,
+  mood_theme        boolean    not null default true,
+  theme_mode        theme_mode not null default 'system',
+  font_size         font_size  not null default 'medium',
+  prompt_enabled    boolean    not null default true,
+  reminder_time     time,                          -- WIB
+  auto_lock_minutes smallint   not null default 1 check (auto_lock_minutes in (1,5,15)),
+  is_demo           boolean    not null default false,
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now()
+);
+
+-- PIN dipisah: tidak ada policy SELECT, hanya diakses lewat fungsi
+create table user_pins (
+  user_id      uuid primary key references auth.users on delete cascade,
+  pin_hash     text not null,
+  failed_count smallint not null default 0,
+  locked_until timestamptz,
+  updated_at   timestamptz not null default now()
+);
+
+create table entries (
+  id           uuid primary key default gen_random_uuid(),
+  user_id      uuid not null default auth.uid() references auth.users on delete cascade,
+  title        varchar(160),
+  content      jsonb not null default '{}'::jsonb,   -- dokumen TipTap
+  content_text text  not null default '',            -- teks polos untuk cari & hitung kata
+  word_count   int   not null default 0,
+  mood         mood  not null,
+  weather      varchar(40),
+  prompt_text  varchar(200),
+  entry_at     timestamptz not null default now(),
+  date_key     date not null,                        -- tanggal dalam WIB
+  search       tsvector generated always as
+                 (to_tsvector('simple', coalesce(title,'') || ' ' || content_text)) stored,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+create index entries_user_date   on entries (user_id, date_key desc);
+create index entries_user_entry  on entries (user_id, entry_at desc);
+create index entries_user_mood   on entries (user_id, mood);
+create index entries_search      on entries using gin (search);
+
+create table tags (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users on delete cascade,
+  name       varchar(40) not null check (name ~ '^[a-z0-9-]{1,40}$'),
+  created_at timestamptz not null default now(),
+  unique (user_id, name)
+);
+
+create table entry_tags (
+  entry_id uuid references entries on delete cascade,
+  tag_id   uuid references tags    on delete cascade,
+  primary key (entry_id, tag_id)
+);
+create index entry_tags_tag on entry_tags (tag_id);
+```
+
+Catatan:
+
+- Konfigurasi full-text memakai `'simple'` karena Postgres tidak menyediakan kamus bahasa Indonesia. Pencarian tetap cocok per kata.
+- `profiles` dibuat otomatis oleh trigger `on auth.users insert`.
+- `updated_at` diperbarui oleh trigger `set_updated_at()`.
+- Grup mood (positif/netral/berat) tidak disimpan, tapi dihitung dari konstanta `MOOD_GROUP` di kode dan di fungsi SQL.
+
+### 2.3 Row Level Security
+
+```sql
+alter table profiles   enable row level security;
+alter table user_pins  enable row level security;   -- tanpa policy = tidak bisa diakses klien
+alter table entries    enable row level security;
+alter table tags       enable row level security;
+alter table entry_tags enable row level security;
+
+create policy "own profile" on profiles
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "own entries" on entries
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "own tags" on tags
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create policy "own entry_tags" on entry_tags
+  for all using (exists (select 1 from entries e where e.id = entry_id and e.user_id = auth.uid()))
+  with check (
+    exists (select 1 from entries e where e.id = entry_id and e.user_id = auth.uid())
+    and exists (select 1 from tags t where t.id = tag_id and t.user_id = auth.uid())
+  );
+```
+
+### 2.4 Fungsi SQL
+
+| Fungsi | Jenis | Kegunaan |
+| --- | --- | --- |
+| `set_pin(pin text)` | `security definer` | Membuat/mengganti hash PIN (`crypt(pin, gen_salt('bf', 10))`) milik `auth.uid()` |
+| `verify_pin(pin text)` | `security definer` | Mengembalikan `{ ok, retry_after }` dan mengelola `failed_count` / `locked_until` |
+| `change_pin(old_pin text, new_pin text)` | `security definer` | Memverifikasi PIN lama, lalu `set_pin` |
+| `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
+| `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
+| `calendar_month(month date)` | `security invoker` | `date_key, mood` entri terakhir per hari |
+| `monthly_recap(month date)` | `security invoker` | jumlah per mood, grup, 3 tag teratas, daftar `date_key` untuk streak |
+
+Semua fungsi `security definer` memakai `set search_path = public, extensions` dan hanya bekerja pada baris `auth.uid()`. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
+
+Contoh `calendar_month`:
+
+```sql
+create function calendar_month(month date)
+returns table (date_key date, mood mood)
+language sql stable security invoker as $$
+  select distinct on (e.date_key) e.date_key, e.mood
+  from entries e
+  where e.date_key >= date_trunc('month', month)::date
+    and e.date_key <  (date_trunc('month', month) + interval '1 month')::date
+  order by e.date_key, e.entry_at desc;
+$$;
+```
+
+---
+
+## 3. Operasi aplikasi
+
+### 3.1 Server Actions (tulis)
+
+| Action | Input (Zod) | Hasil |
+| --- | --- | --- |
+| `createEntry` | `{ mood, title?, content?, tagIds?, entryAt? }` | `{ id }` |
+| `updateEntry` | `{ id, updatedAt, ...field berubah }` | `{ updatedAt }` atau `{ conflict: true }` |
+| `deleteEntry` | `{ id }` | hapus baris entri (relasi `entry_tags` ikut terhapus lewat cascade), lalu redirect `/arsip` |
+| `setEntryMood` | `{ id, mood }` | `{ mood }` |
+| `createTag` | `{ name }` | `{ id, name }` (idempoten per nama) |
+| `setEntryTags` | `{ id, tagIds[] }` | `{ tagIds }` |
+| `createPin` | `{ pin, confirm }` | `rpc('set_pin')` + set cookie `fl_unlock` |
+| `unlockWithPin` | `{ pin }` | `rpc('verify_pin')` → set cookie, atau `{ error, retryAfter }` |
+| `changePin` | `{ oldPin, newPin, confirm }` | `rpc('change_pin')` |
+| `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
+| `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
+
+Pola setiap action:
+
+1. `const { supabase, user } = await requireUnlockedUser()`. Untuk action PIN, cukup `requireUser()`.
+2. Validasi input dengan Zod.
+3. Query lewat `supabase` milik pengguna (RLS otomatis berlaku). Jangan pernah mengirim `user_id` dari klien.
+4. `revalidatePath(...)` untuk halaman yang terdampak.
+
+### 3.2 Query (baca)
+
+| Fungsi | Halaman | Ringkas |
+| --- | --- | --- |
+| `getTodayEntries()` | `/` | `date_key = todayWIB()` |
+| `getEntry(id)` | `/entri/[id]` | entri + tag + id sebelum/sesudah (berdasarkan `entry_at`) |
+| `getCalendar(month)` | `/kalender` | `rpc('calendar_month')` |
+| `getMonthlyRecap(month)` | `/rekap`, kartu kalender | `rpc('monthly_recap')` + hitung streak di TS |
+| `getOnThisDay()` | `/setahun-lalu` | `extract(month)` & `extract(day)` = hari ini, tahun < sekarang |
+| `searchEntries(q, filters, cursor)` | `/arsip` | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag, 20 per halaman |
+
+**Streak** dihitung di TypeScript: ambil daftar `date_key` unik bulan itu, urutkan, lalu cari deret tanggal berurutan terpanjang.
+
+### 3.3 Route Handlers
+
+| Route | Fungsi |
+| --- | --- |
+| `/auth/callback` | tukar `code` → sesi, cek daftar izin email, arahkan ke `/pin/buat` atau `/kunci` |
+| `/api/health` | `{ ok: true }` tanpa data pengguna |
+| `/api/export` (S) | unduh JSON semua entri milik pengguna |
+| `/api/cron/cleanup-demo` (fase 7) | hapus akun tamu > 3 hari; dilindungi `CRON_SECRET` |
+
+---
+
+## 4. Alur penting
+
+### 4.1 Login Google + daftar izin
+
+```
+/masuk ─ klik "masuk dengan Google"
+   └─► supabase.auth.signInWithOAuth({ provider: 'google', redirectTo: SITE_URL/auth/callback })
+         └─► Google ─► Supabase ─► /auth/callback?code=...
+               ├─ exchangeCodeForSession(code)
+               ├─ email ∉ ALLOWED_EMAILS ─► signOut() ─► /masuk?galat=akses
+               ├─ has_pin() = false ─► /pin/buat
+               └─ ─► /kunci?next=/
+```
+
+Dua lapis pembatasan:
+
+1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user.
+2. **Aplikasi:** `ALLOWED_EMAILS` dicek di `/auth/callback` dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
+
+### 4.2 Kunci PIN
+
+Ada dua lapis sesi:
+
+1. **Sesi Supabase**: cookie dari `@supabase/ssr`, diperbarui otomatis di `proxy.ts`.
+2. **Status PIN terbuka**: cookie `fl_unlock` berisi `{ uid, exp }`, ditandatangani HMAC-SHA256 dengan `PIN_COOKIE_SECRET`, `httpOnly`, `secure`, `sameSite=lax`.
+
+```
+Request ─► proxy.ts
+            ├─ refresh sesi Supabase
+            ├─ tidak ada user ─────────────────► /masuk
+            ├─ route publik/PIN (/kunci, /pin/buat) ─► lanjut
+            ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► /kunci?next=<url>
+            └─ OK ─► perpanjang fl_unlock (sliding, auto_lock_minutes)
+```
+
+- Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
+- Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
+- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`. Benar → reset `failed_count`.
+- **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
+
+### 4.3 Menulis dengan simpan otomatis
+
+```
+ketik ─► debounce 1.5 s ─► updateEntry(diff, updatedAt) ─► "tersimpan · 16.42"
+                       └─ gagal / offline ─► simpan draf di localStorage (kunci: fl-draft-<id>)
+                                            ─► kirim ulang saat event "online"
+```
+
+- Entri dibuat (`createEntry`) saat pengguna memilih mood atau mulai mengetik, supaya autosave selalu punya `id`.
+- Konflik antar-tab: jika `updatedAt` di server lebih baru, tampilkan pilihan "muat versi terbaru" atau "timpa".
+- `content_text` dan `word_count` dihitung di server dari JSON TipTap.
+- Draf lokal dihapus setelah tersimpan, dan juga saat pengguna keluar.
+
+### 4.4 Menentukan tema
+
+```
+profiles.theme_mode (light | dark | system) ─► cookie fl_theme ─► <html data-theme="light|dark">
+profiles.mood_theme && halaman entri         ─► <div data-mood="cemas">
+```
+
+- `data-theme` dibaca dari cookie di server, supaya tidak ada kedipan tema saat halaman dimuat. Untuk `system`, skrip inline kecil membaca `prefers-color-scheme` sebelum render.
+- Semua warna memakai CSS variables (§6), jadi ganti tema tidak butuh re-render JavaScript.
+
+### 4.5 Mode demo (fase 7)
+
+```
+/masuk ─ "coba demo"
+   └─► supabase.auth.signInAnonymously()
+         └─► server: seedDemo(user) — profil is_demo=true, PIN 2468, ±20 entri contoh
+               └─► /kunci (PIN demo ditampilkan)
+Vercel Cron harian ─► /api/cron/cleanup-demo ─► hapus auth user anonim berumur > 3 hari
+                                               (data ikut terhapus lewat on delete cascade)
+```
+
+Pengamanan tambahan: CAPTCHA Supabase (Turnstile) pada sign-in anonim, ekspor dimatikan untuk `is_demo`, dan batas maks. 100 entri per tamu.
+
+---
+
+## 5. Validasi & aturan bisnis
+
+| Aturan | Nilai |
+| --- | --- |
+| PIN | tepat 4 digit; tolak `0000`, `1234`, `1111`–`9999` (satu angka berulang) |
+| Judul | maks. 160 karakter |
+| Isi | maks. ~50.000 karakter teks polos |
+| Tag | 1–40 karakter `a-z0-9-`, disimpan tanpa `#`, maks. 10 tag per entri |
+| Hapus | permanen |
+
+---
+
+## 6. Sistem tema (design tokens)
+
+Diambil dari papan **Panduan tema** di mockup.
+
+### 6.1 Tema dasar
+
+| Token | Terang | Malam |
+| --- | --- | --- |
+| `--page` | `#F9D5E0` + pola titik putih | `#1F2140` + pola bintang |
+| `--card` | `#FFF6F9` | `#2C2F55` |
+| `--ink` | `#2A1F24` | `#F4F1FA` |
+| `--body` | `#4A3440` | `#DDD8EE` |
+| `--sub` | `#6B4A57` | `#C9C4E0` |
+| `--accent` | `#B8336A` | `#F5B9CF` |
+| `--line` (garis tepi) | `#2A1F24` | `#C9C4E0` |
+| `--dash` | `#D9A3B6` | `#5A5E96` |
+| `--btn` / `--btn-text` | `#2A1F24` / `#FFF6F9` | `#F5B9CF` / `#1F2140` |
+| `--danger` | `#A3261A` | `#E8796B` |
+
+### 6.2 Tema mood
+
+| Mood | Grup | `--m-bg` | `--m-dot` | `--m-accent` terang | `--m-accent` malam | Motif |
+| --- | --- | --- | --- | --- | --- | --- |
+| bahagia | positif | `#F7C6D6` | `#EF6F9A` | `#A8285C` | `#EF6F9A` | bintang kilau |
+| senang | positif | `#F9D5E0` | `#F7A8C2` | `#B8336A` | `#F7A8C2` | bintang kilau |
+| bersyukur | positif | `#FBF0CC` | `#F4D77A` | `#7A5C06` | `#F4D77A` | bunga daisy |
+| biasa | netral | `#F6EEE6` | `#E3D3C3` | `#6E5848` | `#E3D3C3` | awan |
+| lelah | netral | `#E3E9E1` | `#B5C4B1` | `#465946` | `#B5C4B1` | cangkir teh |
+| cemas | berat | `#ECE6F5` | `#C9B8E6` | `#5E4390` | `#C9B8E6` | spiral |
+| kesal | berat | `#FBE3D6` | `#F2A585` | `#9A4220` | `#F2A585` | coretan zigzag |
+| sedih | berat | `#DCE8F5` | `#A9C6E8` | `#2F4E78` | `#A9C6E8` | bulan sabit |
+| berat | berat | `#C9D4E6` | `#5E7AA8` | `#26385E` | `#9DB3DA` | bulan + rintik |
+
+Aturan pemakaian:
+
+- **Terang:** latar halaman entri = `--m-bg`. Teks di atas warna pastel selalu `#2A1F24`.
+- **Malam:** latar tetap `--page`. Garis tepi kartu, motif, dan aksen memakai `--m-accent` versi malam.
+- Titik mood selalu disertai label atau motif.
+- Teks putih hanya dipakai di atas titik mood `berat` (`#5E7AA8`).
+
+### 6.3 Tipografi
+
+| Peran | Font | Pemakaian |
+| --- | --- | --- |
+| Judul & label | Gochi Hand | judul halaman, label mood, tombol utama, navigasi |
+| Isi diary | Fraunces | judul dan isi entri |
+| Antarmuka kecil | Plus Jakarta Sans | metadata, tanggal, deskripsi, input |
+
+Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-hosted.
+
+---
+
+## 7. Penanganan error
+
+| Situasi | Perilaku |
+| --- | --- |
+| Email tidak diizinkan | `/masuk` menampilkan "akun ini tidak punya akses ke feelette" |
+| Validasi gagal | Pesan di bawah field, huruf kecil, ramah |
+| Autosave gagal | Status "belum tersimpan · coba lagi", draf aman di perangkat |
+| Entri tidak ada / bukan milik pengguna | 404 (RLS membuat keduanya terlihat sama) |
+| PIN terkunci | Hitung mundur di layar kunci |
+| Proyek Supabase dijeda | Halaman error bertema: "feelette sedang tidur, coba lagi sebentar" |
+| Error server | `error.tsx` bertema dengan tombol "coba lagi"; detail hanya di log Vercel |
+
+---
+
+## 8. Keamanan & privasi
+
+- **RLS di semua tabel** adalah lapis utama. Setiap migrasi baru wajib menyertakan policy.
+- Kunci `SUPABASE_SECRET_KEY` hanya ada di env server Vercel, untuk cron pembersihan demo dan skrip seed. Kunci ini tidak pernah diimpor oleh kode yang bisa sampai ke klien.
+- PIN di-hash di Postgres (`pgcrypto` bcrypt). Tabel `user_pins` tidak punya policy, sehingga tidak bisa dibaca dari klien.
+- Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure`, `sameSite=lax`.
+- Tidak ada isi entri di log, URL, atau analytics. Query pencarian juga tidak dicatat.
+- Header keamanan lewat `next.config`: `Content-Security-Policy`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
+- Backup: Supabase Free tidak menyediakan Point-in-Time Recovery. Ekspor JSON (SET-4) ditambah `supabase db dump` mingguan ke penyimpanan pribadi.
+- **Enkripsi isi entri (C):** ditunda karena membuat full-text search tidak bisa dipakai.
+
+---
+
+## 9. Performa
+
+- Kalender, rekap, dan arsip adalah Server Components, jadi JavaScript di klien minimal.
+- Editor TipTap di-lazy-load hanya di halaman editor.
+- Ikon motif berupa SVG inline.
+- Index `(user_id, date_key)` menutup kebutuhan kalender, rekap, dan setahun lalu. Index GIN untuk pencarian.
+- Region Supabase dipilih **Singapore (ap-southeast-1)**, dan region fungsi Vercel diset `sin1` supaya dekat dengan pengguna di Indonesia.
+
+---
+
+## 10. Pengujian
+
+| Lapisan | Alat | Yang diuji |
+| --- | --- | --- |
+| Unit | Vitest | `todayWIB`, `toDateKeyWIB`, streak, grup mood, ekstraksi teks TipTap, skema Zod |
+| Database | SQL test (`supabase test db` / pgTAP) | RLS: pengguna B tidak bisa membaca atau mengubah data pengguna A; fungsi PIN & batas percobaan |
+| E2E | Playwright (viewport 390×844) | buat PIN → tulis → baca → hapus; kunci otomatis; ganti tema |
+| Aksesibilitas | `@axe-core/playwright` | semua halaman MVP, mode terang dan malam |
+
+Login Google tidak bisa diotomatisasi di E2E. Karena itu, **hanya di lingkungan lokal/test**, provider email + kata sandi diaktifkan dengan satu akun uji (`e2e@feelette.test`). Di produksi, provider ini selalu mati.
