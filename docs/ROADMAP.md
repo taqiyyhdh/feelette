@@ -51,7 +51,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.2** `chore: siapkan vitest dan playwright`
   - Kerjakan: Vitest + `tests/unit/sanity.test.ts`; Playwright dengan proyek viewport 390×844; script `test`, `test:e2e`, `typecheck` di `package.json`
   - Selesai bila: `npm run test` dan `npm run test:e2e` lulus
-- [ ] **0.3** `feat(ui): token tema terang malam dan 9 mood`
+- [x] **0.3** `feat(ui): token tema terang malam dan 9 mood`
   - Kerjakan: `src/styles/tokens.css`, `@theme inline` di `globals.css`, font via `next/font` (Gochi Hand, Fraunces, Plus Jakarta Sans), atribut `data-theme` di `<html>`
   - Selesai bila: halaman uji menampilkan 9 kartu mood yang benar di mode terang dan malam
 - [ ] **0.4** `feat(ui): komponen dasar dan motif mood`

@@ -15,7 +15,7 @@ const MOODS = [
 test("tema terang: 9 kartu mood memakai latar mood", async ({ page }) => {
   await page.goto("/dev/ui");
 
-  await expect(page.locator("[data-mood]")).toHaveCount(9);
+  await expect(page.locator("li[data-mood]")).toHaveCount(9);
   for (const mood of MOODS) {
     await expect(page.getByTestId(`mood-${mood}`)).toContainText(mood);
   }
@@ -29,7 +29,7 @@ test("tema terang: 9 kartu mood memakai latar mood", async ({ page }) => {
 test("tema malam: latar kartu gelap, warna mood lewat garis tepi", async ({ page }) => {
   await page.goto("/dev/ui?tema=malam");
 
-  await expect(page.locator("[data-mood]")).toHaveCount(9);
+  await expect(page.locator("li[data-mood]")).toHaveCount(9);
   // latar tetap --card malam #2C2F55
   await expect(page.getByTestId("mood-senang")).toHaveCSS("background-color", "rgb(44, 47, 85)");
   // garis tepi = --m-accent malam berat #9DB3DA

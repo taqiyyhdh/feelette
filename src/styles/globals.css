@@ -15,16 +15,27 @@
   --color-accent: var(--accent);
   --color-line: var(--line);
   --color-dash: var(--dash);
+  --color-divider: var(--divider);
   --color-btn: var(--btn);
   --color-btn-text: var(--btn-text);
   --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
   --color-on-mood: var(--on-mood);
+  --color-scrim: var(--scrim);
+  --color-switch-on: var(--switch-on);
+  --color-switch-off: var(--switch-off);
+  --color-switch-thumb: var(--switch-thumb);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);
+  --color-mood-deep: var(--m-deep);
+  --color-mood-tint: var(--m-tint);
   --color-mood-accent: var(--m-accent);
   --color-mood-surface: var(--m-surface);
   --color-mood-line: var(--m-line);
+  --color-mood-motif-fill: var(--m-motif-fill);
 
   --font-hand: var(--font-gochi), cursive;
   --font-serif: var(--font-fraunces), Georgia, serif;

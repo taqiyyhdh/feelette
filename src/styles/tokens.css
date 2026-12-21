@@ -17,11 +17,20 @@
   --accent: #b8336a;
   --line: #2a1f24;
   --dash: #d9a3b6;
+  --divider: #e9b9cb;
   --btn: #2a1f24;
   --btn-text: #fff6f9;
   --danger: #a3261a;
+  --danger-text: #ffffff;
+  --danger-soft: #fbe3d6;
+  --danger-ink: #a3261a;
   /* teks di atas warna pastel mood selalu gelap, di kedua tema */
   --on-mood: #2a1f24;
+
+  --scrim: rgba(42, 31, 36, 0.45);
+  --switch-on: #ef6f9a;
+  --switch-off: #f3e3ea;
+  --switch-thumb: #ffffff;
 
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
@@ -39,10 +48,19 @@
   --accent: #f5b9cf;
   --line: #c9c4e0;
   --dash: #5a5e96;
+  --divider: #4a4e86;
   --btn: #f5b9cf;
   --btn-text: #1f2140;
   --danger: #e8796b;
+  --danger-text: #1f2140;
+  --danger-soft: #fbe3d6;
+  --danger-ink: #a3261a;
   --on-mood: #2a1f24;
+
+  --scrim: rgba(8, 8, 24, 0.62);
+  --switch-on: #f5b9cf;
+  --switch-off: #3a3e6e;
+  --switch-thumb: #ffffff;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),
@@ -53,50 +71,80 @@
 
 /* ---------- 9 mood ---------- */
 
+/*
+ * --m-deep: aksen versi terang, tetap sama di kedua tema (motif & teks di atas pastel).
+ * --m-tint: isian motif. Nilai cemas & kesal diturunkan dari --m-bg + ±70% putih
+ * karena mockup tidak memberinya.
+ */
 [data-mood="bahagia"] {
   --m-bg: #f7c6d6;
   --m-dot: #ef6f9a;
-  --m-accent: #a8285c;
+  --m-deep: #a8285c;
+  --m-tint: #fce6ee;
 }
 [data-mood="senang"] {
   --m-bg: #f9d5e0;
   --m-dot: #f7a8c2;
-  --m-accent: #b8336a;
+  --m-deep: #b8336a;
+  --m-tint: #fff6f9;
 }
 [data-mood="bersyukur"] {
   --m-bg: #fbf0cc;
   --m-dot: #f4d77a;
-  --m-accent: #7a5c06;
+  --m-deep: #7a5c06;
+  --m-tint: #fffbea;
 }
 [data-mood="biasa"] {
   --m-bg: #f6eee6;
   --m-dot: #e3d3c3;
-  --m-accent: #6e5848;
+  --m-deep: #6e5848;
+  --m-tint: #fffcf8;
 }
 [data-mood="lelah"] {
   --m-bg: #e3e9e1;
   --m-dot: #b5c4b1;
-  --m-accent: #465946;
+  --m-deep: #465946;
+  --m-tint: #f6f9f5;
 }
 [data-mood="cemas"] {
   --m-bg: #ece6f5;
   --m-dot: #c9b8e6;
-  --m-accent: #5e4390;
+  --m-deep: #5e4390;
+  --m-tint: #f9f7fc;
 }
 [data-mood="kesal"] {
   --m-bg: #fbe3d6;
   --m-dot: #f2a585;
-  --m-accent: #9a4220;
+  --m-deep: #9a4220;
+  --m-tint: #fef7f3;
 }
 [data-mood="sedih"] {
   --m-bg: #dce8f5;
   --m-dot: #a9c6e8;
-  --m-accent: #2f4e78;
+  --m-deep: #2f4e78;
+  --m-tint: #f3f7fc;
 }
 [data-mood="berat"] {
   --m-bg: #c9d4e6;
   --m-dot: #5e7aa8;
-  --m-accent: #26385e;
+  --m-deep: #26385e;
+  --m-tint: #f1f4fa;
+}
+
+/*
+ * Token turunan. Di malam latar tetap gelap dan warna mood hanya muncul lewat
+ * garis tepi, motif, dan aksen (MOOD-4), jadi komponen tidak perlu tahu mode.
+ */
+[data-mood] {
+  --m-accent: var(--m-deep);
+  --m-surface: var(--m-bg);
+  --m-line: var(--line);
+  --m-motif-fill: var(--m-tint);
+}
+[data-theme="dark"] [data-mood] {
+  --m-surface: var(--card);
+  --m-line: var(--m-accent);
+  --m-motif-fill: var(--card);
 }
 
 /* aksen versi malam: aksen terang terlalu gelap di atas latar malam */
@@ -126,17 +174,4 @@
 }
 [data-theme="dark"] [data-mood="berat"] {
   --m-accent: #9db3da;
-}
-
-/*
- * Permukaan & garis tepi bertema mood. Di malam latar tetap gelap dan warna mood
- * hanya muncul lewat garis tepi dan aksen (MOOD-4), jadi komponen tidak perlu tahu mode.
- */
-[data-mood] {
-  --m-surface: var(--m-bg);
-  --m-line: var(--line);
-}
-[data-theme="dark"] [data-mood] {
-  --m-surface: var(--card);
-  --m-line: var(--m-accent);
 }
