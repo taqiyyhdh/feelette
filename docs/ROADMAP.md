@@ -161,7 +161,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`
   - Kerjakan: `DeleteDialog`, `deleteEntry`
   - Selesai bila: setelah dihapus, diarahkan ke `/arsip` dan entri tidak bisa dibuka (404)
-- [ ] **3.8** `test(e2e): alur tulis baca hapus`
+- [x] **3.8** `test(e2e): alur tulis baca hapus`
   - Kerjakan: E2E: pilih mood → tulis → selesai → baca → hapus
   - Selesai bila: E2E lulus di mode terang dan malam
 
