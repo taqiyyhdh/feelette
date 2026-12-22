@@ -92,7 +92,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **1.4** `feat(auth): lindungi route aplikasi`
   - Kerjakan: `proxy.ts` mengarahkan pengguna tanpa sesi ke `/masuk`; matcher mengecualikan aset, `/auth/callback`, `/api/health`
   - Selesai bila: membuka `/kalender` tanpa login diarahkan ke `/masuk`
-- [ ] **1.5** `feat(auth): keluar dari akun (AUTH-8)`
+- [x] **1.5** `feat(auth): keluar dari akun (AUTH-8)`
   - Kerjakan: Server Action `signOut` + tombol sementara di halaman pengaturan
   - Selesai bila: setelah keluar, semua route kembali ke `/masuk`
 - [x] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
