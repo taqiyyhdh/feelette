@@ -83,7 +83,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **1.1** `feat(auth): halaman masuk dengan tombol google (AUTH-1)`
   - Kerjakan: `app/(auth)/masuk/page.tsx` sesuai mockup, `signInWithOAuth({ provider: 'google', redirectTo })`
   - Selesai bila: klik tombol membuka layar pilih akun Google
-- [ ] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
+- [x] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
   - Kerjakan: `app/auth/callback/route.ts` (`exchangeCodeForSession`), `src/proxy.ts` untuk refresh sesi
   - Selesai bila: setelah memilih akun, cookie sesi terpasang dan diarahkan ke `/`
 - [ ] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`

@@ -69,7 +69,7 @@ feelette/
 │  │  ├─ error.tsx
 │  │  └─ not-found.tsx
 │  ├─ features/
-│  │  ├─ auth/                 # tombol Google, allowlist, signOut
+│  │  ├─ auth/                 # tombol Google, signOut
 │  │  ├─ entries/              # actions.ts, queries.ts, schema.ts, components/
 │  │  ├─ editor/               # TipTap + mark handwriting + autosave
 │  │  ├─ mood/                 # constants.ts (MOODS, MOOD_GROUP), MoodGrid, MoodSheet, Motif
@@ -82,10 +82,11 @@ feelette/
 │  ├─ components/ui/           # Button, IconButton, Sheet, Dialog, Toggle, Stitch, Chip, BottomNav, StatusCard
 │  ├─ lib/
 │  │  ├─ supabase/
-│  │  │  ├─ server.ts          # createServerClient (cookies)
+│  │  │  ├─ server.ts          # createServerClient (cookies) + updateSession untuk proxy.ts
 │  │  │  ├─ client.ts          # createBrowserClient
 │  │  │  ├─ admin.ts           # klien secret key — HANYA untuk cron/skrip
 │  │  │  └─ types.ts           # hasil generate
+│  │  ├─ allowlist.ts          # isAllowedEmail (dipakai callback dan session.ts)
 │  │  ├─ session.ts            # requireUser(), requireUnlockedUser()
 │  │  ├─ unlock-cookie.ts      # sign/verify fl_unlock (Web Crypto HMAC)
 │  │  ├─ date.ts               # todayWIB, toDateKeyWIB, monthRange

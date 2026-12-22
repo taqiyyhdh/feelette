@@ -7,7 +7,11 @@ export const metadata = { title: "masuk · feelette" };
 const LOGO_PAINT: MotifPaint = { fill: "fill-card", dot: "fill-card", solid: "fill-logo-line" };
 const MOON_PAINT: MotifPaint = { ...LOGO_PAINT, fill: "fill-logo-moon" };
 
-export default function SignInPage() {
+export default async function SignInPage({ searchParams }: PageProps<"/masuk">) {
+  // hanya kode galat yang dikenal; isi query tidak pernah ditampilkan
+  const { galat } = await searchParams;
+  const deniedAccess = galat === "akses";
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-7">
       <Stitch className="-mx-3 mt-11" />
@@ -26,6 +30,11 @@ export default function SignInPage() {
 
       <div className="mt-14 flex flex-col gap-3.5">
         <GoogleSignInButton />
+        {deniedAccess && (
+          <p role="alert" className="text-center text-sm text-danger">
+            akun ini tidak punya akses ke feelette.
+          </p>
+        )}
         <p className="text-center text-xs leading-normal text-sub">
           hanya akun yang sudah diizinkan yang bisa masuk.
           <br />

@@ -9,6 +9,21 @@ test("halaman masuk menampilkan tombol google", async ({ page }) => {
   await expect(page.getByText("hanya akun yang sudah diizinkan yang bisa masuk.")).toBeVisible();
 });
 
+const DENIED = "akun ini tidak punya akses ke feelette.";
+
+test("akun yang ditolak melihat pesan galat akses", async ({ page }) => {
+  await page.goto("/masuk?galat=akses");
+  await expect(page.getByText(DENIED)).toBeVisible();
+});
+
+test("pesan galat akses hanya untuk kode galat yang dikenal", async ({ page }) => {
+  await page.goto("/masuk");
+  await expect(page.getByText(DENIED)).toHaveCount(0);
+
+  await page.goto("/masuk?galat=lain");
+  await expect(page.getByText(DENIED)).toHaveCount(0);
+});
+
 test("tombol google mengarah ke oauth supabase dengan pkce", async ({ page }) => {
   // navigasi ke Supabase dicegat supaya test tidak bergantung pada Google atau jaringan
   await page.route("**/auth/v1/authorize**", (route) =>
