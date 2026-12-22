@@ -26,3 +26,15 @@ test("tombol google mengarah ke oauth supabase dengan pkce", async ({ page }) =>
   expect(new URL(url.searchParams.get("redirect_to") ?? "").pathname).toBe("/auth/callback");
   expect(url.searchParams.get("code_challenge")).toBeTruthy();
 });
+
+test("callback tanpa code kembali ke halaman masuk", async ({ page }) => {
+  // mis. pengguna menekan batal di layar Google
+  await page.goto("/auth/callback?error=access_denied");
+  await expect(page).toHaveURL("/masuk");
+});
+
+test("callback dengan code tidak sah kembali ke halaman masuk", async ({ page }) => {
+  // tanpa cookie verifier PKCE, pertukaran gagal sebelum ada request ke Supabase
+  await page.goto("/auth/callback?code=palsu");
+  await expect(page).toHaveURL("/masuk");
+});

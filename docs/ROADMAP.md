@@ -80,7 +80,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Branch:** `fase-1-auth`
 **Persiapan manual:** buat OAuth Client di Google Cloud Console, aktifkan provider Google di Supabase, daftarkan redirect URL (ARCHITECTURE §7.2).
 
-- [ ] **1.1** `feat(auth): halaman masuk dengan tombol google (AUTH-1)`
+- [x] **1.1** `feat(auth): halaman masuk dengan tombol google (AUTH-1)`
   - Kerjakan: `app/(auth)/masuk/page.tsx` sesuai mockup, `signInWithOAuth({ provider: 'google', redirectTo })`
   - Selesai bila: klik tombol membuka layar pilih akun Google
 - [ ] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
