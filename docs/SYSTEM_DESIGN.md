@@ -227,7 +227,7 @@ Pola setiap action:
 | --- | --- |
 | `/auth/callback` | tukar `code` → sesi, cek daftar izin email, `reset_pin` bila ada penanda `fl_lupa_pin`, arahkan ke `/pin/buat` atau `/kunci` |
 | `/api/health` | `{ ok: true }` tanpa data pengguna |
-| `/api/export` (S) | unduh JSON semua entri milik pengguna |
+| `/api/export` (S) | unduh JSON semua entri milik pengguna (`feelette-<tanggal WIB>.json`, `Cache-Control: no-store`). Isi: `{ app, version: 1, exportedAt, entries[] (lama → baru, tag sebagai nama, tanpa `user_id`), tags[] }` (`src/features/export/format.ts`). Dibaca per 1000 baris. Wajib sesi + PIN terbuka |
 | `/api/cron/cleanup-demo` (fase 7) | hapus akun tamu > 3 hari; dilindungi `CRON_SECRET` |
 
 ---

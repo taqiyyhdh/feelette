@@ -204,7 +204,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **5.1** `feat(settings): halaman pengaturan (SET-1, SET-2, SET-3, SET-5)`
   - Kerjakan: `/pengaturan` sesuai mockup, `updateSettings`, cookie `fl_theme`
   - Selesai bila: setiap toggle tersimpan dan bertahan setelah muat ulang
-- [ ] **5.2** `feat(theme): tema malam dan ikuti sistem (MOOD-4)`
+- [x] **5.2** `feat(theme): tema malam dan ikuti sistem (MOOD-4)`
   - Kerjakan: skrip inline anti-kedip, `data-theme` dari cookie, ukuran huruf lewat variabel CSS
   - Selesai bila: tidak ada kedipan tema saat halaman dibuka
 - [ ] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
