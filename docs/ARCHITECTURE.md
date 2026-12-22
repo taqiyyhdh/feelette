@@ -38,8 +38,11 @@ feelette/
 │  ├─ tests/                   # pgTAP: rls.test.sql, pin.test.sql, views.test.sql
 │  └─ seed.sql                 # data lokal + akun e2e (hanya Supabase lokal; di feelette-dev akun e2e dibuat di dashboard)
 ├─ public/
-│  ├─ icons/                   # ikon PWA
-│  └─ manifest.webmanifest
+│  ├─ icons/                   # ikon PWA 192/512/maskable + apple-touch-icon (dibuat scripts/generate-icons.mjs)
+│  ├─ manifest.webmanifest
+│  └─ sw.js                    # service worker: cache aset statis saja (/_next/static, /icons), bukan halaman/data
+├─ scripts/
+│  └─ generate-icons.mjs       # render ikon PWA dari motif logo lewat Chromium Playwright
 ├─ src/
 │  ├─ app/
 │  │  ├─ (auth)/

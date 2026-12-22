@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Gochi_Hand, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
+import { ServiceWorker } from "@/components/ui/ServiceWorker";
 import { SystemTheme } from "@/components/ui/SystemTheme";
 import {
   parseThemeMode,
@@ -34,6 +35,10 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "feelette",
   description: "palet perasaanmu",
+  // PWA: bisa dipasang ke layar utama (manifest + public/sw.js)
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "feelette", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 async function readThemeMode(): Promise<ThemeMode> {
@@ -75,6 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-dvh">
         <SystemTheme active={system} />
+        <ServiceWorker />
         {children}
       </body>
     </html>

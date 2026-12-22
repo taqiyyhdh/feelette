@@ -207,7 +207,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **5.2** `feat(theme): tema malam dan ikuti sistem (MOOD-4)`
   - Kerjakan: skrip inline anti-kedip, `data-theme` dari cookie, ukuran huruf lewat variabel CSS
   - Selesai bila: tidak ada kedipan tema saat halaman dibuka
-- [ ] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
+- [x] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
   - Kerjakan: `/api/export`, tombol di pengaturan
   - Selesai bila: file JSON berisi semua entri + tag terunduh
 - [ ] **5.4** `feat(pwa): manifest ikon dan service worker`
