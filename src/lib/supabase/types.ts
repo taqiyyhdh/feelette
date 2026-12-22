@@ -162,12 +162,53 @@ export type Database = {
         }
         Relationships: []
       }
+      user_pins: {
+        Row: {
+          failed_count: number
+          locked_until: string | null
+          pin_hash: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          failed_count?: number
+          locked_until?: string | null
+          pin_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          failed_count?: number
+          locked_until?: string | null
+          pin_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      change_pin: {
+        Args: { new_pin: string; old_pin: string }
+        Returns: {
+          ok: boolean
+          retry_after: number
+        }[]
+      }
+      has_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      reset_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
+      set_pin: { Args: { pin: string }; Returns: undefined }
+      verify_pin: {
+        Args: { pin: string }
+        Returns: {
+          ok: boolean
+          retry_after: number
+        }[]
+      }
     }
     Enums: {
       font_size: "small" | "medium" | "large"

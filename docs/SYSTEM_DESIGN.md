@@ -124,6 +124,7 @@ Catatan:
 ```sql
 alter table profiles   enable row level security;
 alter table user_pins  enable row level security;   -- tanpa policy = tidak bisa diakses klien
+revoke all on table user_pins from anon, authenticated;  -- klien ditolak (42501), bukan hasil kosong
 alter table entries    enable row level security;
 alter table tags       enable row level security;
 alter table entry_tags enable row level security;
@@ -149,15 +150,15 @@ create policy "own entry_tags" on entry_tags
 
 | Fungsi | Jenis | Kegunaan |
 | --- | --- | --- |
-| `set_pin(pin text)` | `security definer` | Membuat/mengganti hash PIN (`crypt(pin, gen_salt('bf', 10))`) milik `auth.uid()` |
-| `verify_pin(pin text)` | `security definer` | Mengembalikan `{ ok, retry_after }` dan mengelola `failed_count` / `locked_until` |
-| `change_pin(old_pin text, new_pin text)` | `security definer` | Memverifikasi PIN lama, lalu `set_pin` |
+| `set_pin(pin text)` | `security definer` | Membuat hash PIN (`crypt(pin, gen_salt('bf', 10))`) milik `auth.uid()`. Hanya membuat: jika PIN sudah ada, galat `23505`. Mengganti PIN lewat `change_pin` atau `reset_pin` |
+| `verify_pin(pin text)` | `security definer` | Mengembalikan satu baris `(ok, retry_after)` dan mengelola `failed_count` / `locked_until`. `retry_after` = sisa jeda dalam detik, `null` bila tidak dijeda |
+| `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
 | `calendar_month(month date)` | `security invoker` | `date_key, mood` entri terakhir per hari |
 | `monthly_recap(month date)` | `security invoker` | jumlah per mood, grup, 3 tag teratas, daftar `date_key` untuk streak |
 
-Semua fungsi `security definer` memakai `set search_path = public, extensions` dan hanya bekerja pada baris `auth.uid()`. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
+Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
 
 Contoh `calendar_month`:
 
@@ -188,8 +189,12 @@ $$;
 | `createTag` | `{ name }` | `{ id, name }` (idempoten per nama) |
 | `setEntryTags` | `{ id, tagIds[] }` | `{ tagIds }` |
 | `createPin` | `{ pin, confirm }` | `rpc('set_pin')` + set cookie `fl_unlock` |
-| `unlockWithPin` | `{ pin }` | `rpc('verify_pin')` → set cookie, atau `{ error, retryAfter }` |
-| `changePin` | `{ oldPin, newPin, confirm }` | `rpc('change_pin')` |
+| `unlockWithPin` | `{ pin, next }` | `rpc('verify_pin')` → set cookie + redirect `next`, atau `{ error, retryAfter }` |
+| `checkPin` | `{ pin }` | langkah 1 ganti PIN: `rpc('verify_pin')` tanpa cookie |
+| `changePin` | `{ oldPin, newPin, confirm }` | `rpc('change_pin')` → `/pengaturan?pin=diganti` |
+| `keepUnlocked` | — | perpanjang `fl_unlock` selama pengguna aktif (`useAutoLock`) |
+| `lockDiary` | `next` | hapus `fl_unlock` → `/kunci?next=` (kunci otomatis) |
+| `forgotPin` | — | keluar + hapus `fl_unlock` + pasang penanda `fl_lupa_pin` (10 menit) → `/masuk?lupa=1` |
 | `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
 | `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
 
@@ -217,7 +222,7 @@ Pola setiap action:
 
 | Route | Fungsi |
 | --- | --- |
-| `/auth/callback` | tukar `code` → sesi, cek daftar izin email, arahkan ke `/pin/buat` atau `/kunci` |
+| `/auth/callback` | tukar `code` → sesi, cek daftar izin email, `reset_pin` bila ada penanda `fl_lupa_pin`, arahkan ke `/pin/buat` atau `/kunci` |
 | `/api/health` | `{ ok: true }` tanpa data pengguna |
 | `/api/export` (S) | unduh JSON semua entri milik pengguna |
 | `/api/cron/cleanup-demo` (fase 7) | hapus akun tamu > 3 hari; dilindungi `CRON_SECRET` |
@@ -235,7 +240,7 @@ Pola setiap action:
                ├─ exchangeCodeForSession(code)
                ├─ email ∉ ALLOWED_EMAILS ─► signOut() ─► /masuk?galat=akses
                ├─ has_pin() = false ─► /pin/buat
-               └─ ─► /kunci?next=/
+               └─ ─► /kunci
 ```
 
 Dua lapis pembatasan:
@@ -248,7 +253,7 @@ Dua lapis pembatasan:
 Ada dua lapis sesi:
 
 1. **Sesi Supabase**: cookie dari `@supabase/ssr`, diperbarui otomatis di `proxy.ts`.
-2. **Status PIN terbuka**: cookie `fl_unlock` berisi `{ uid, exp }`, ditandatangani HMAC-SHA256 dengan `PIN_COOKIE_SECRET`, `httpOnly`, `secure`, `sameSite=lax`.
+2. **Status PIN terbuka**: cookie `fl_unlock` berisi `{ uid, exp, ttl }`, ditandatangani HMAC-SHA256 dengan `PIN_COOKIE_SECRET` (`src/lib/unlock-cookie.ts`), `httpOnly`, `sameSite=lax`, `secure` di produksi (dev memakai http). `ttl` = `auto_lock_minutes` × 60 detik, dibaca dari `profiles` saat PIN benar. Karena ikut ditandatangani, proxy bisa memperpanjang cookie tanpa query ke database.
 
 ```
 Request ─► proxy.ts
@@ -257,16 +262,19 @@ Request ─► proxy.ts
             ├─ route publik (/masuk; /dev/* di luar produksi) ─► lanjut
             ├─ tidak ada user ─────────────────► /masuk
             ├─ route PIN (/kunci, /pin/buat) ─► lanjut
-            ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► /kunci?next=<url>
-            └─ OK ─► perpanjang fl_unlock (sliding, auto_lock_minutes)
+            ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► hapus cookie ─► /kunci?next=<url>
+            └─ OK ─► perpanjang fl_unlock (sliding, ttl), kecuali prefetch dan Server Action
 ```
 
 - Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
 - Di route publik, akun yang ditolak tetap dikeluarkan, tetapi tidak dialihkan, supaya tidak terjadi putaran redirect. Redirect dari proxy selalu membawa cookie dan header anti-cache dari respons proxy, supaya cookie sesi basi ikut terhapus di browser.
 - Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
-- Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
-- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`. Benar → reset `failed_count`.
-- **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
+- Parameter `next` disaring `safeNextPath` (`src/lib/safe-path.ts`) di halaman `/kunci` dan di `unlockWithPin`: hanya path di aplikasi ini, bukan `/kunci`, `/pin/buat`, atau `/masuk`. Selain itu, tujuan kembali ke `/`.
+- `/kunci` mengarahkan ke `/pin/buat` bila `has_pin()` false. Proxy tidak memanggil `has_pin()`, jadi setiap request tidak perlu query ke database.
+- Redirect dari proxy untuk Server Action (POST + header `next-action`) dikirim sebagai header `x-action-redirect`, bukan redirect HTTP: klien Next tidak bisa memakai redirect HTTP untuk action. Action-nya tidak dijalankan, lalu klien pindah halaman penuh ke tujuan. Perilaku ini dijaga test E2E di `tests/e2e/pin.spec.ts`, jadi periksa lagi saat memperbarui Next.
+- Hook klien `useAutoLock` (dipasang di layout `(app)`) menghitung waktu tidak aktif. Sentuhan, ketikan, dan guliran dihitung aktif. Waktu di latar belakang dihitung tidak aktif dan diperiksa lagi saat tab terlihat (`visibilitychange`, `pageshow`). Selama aktif, action `keepUnlocked` memperpanjang cookie paling sering tiap setengah batas, supaya membaca lama tanpa pindah halaman tidak terkunci. Jika batas terlewati, action `lockDiary` menghapus cookie lalu mengarahkan ke `/kunci?next=<url>`.
+- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`. Layar kunci dan ganti PIN menampilkan hitung mundur dari `retry_after` dan menonaktifkan keypad. Status jeda baru diketahui setelah mencoba: setelah muat ulang, keypad aktif lagi, dan percobaan berikutnya langsung mengembalikan sisa jeda tanpa dihitung.
+- **Lupa PIN:** `forgotPin` (keluar + cookie penanda `fl_lupa_pin`, `httpOnly`, 10 menit) → login Google lagi → `/auth/callback` membaca dan menghapus penanda → `rpc('reset_pin')` → `/pin/buat`. Penanda dipakai, bukan `?lupa=1` di `redirectTo`, supaya daftar *Redirect URLs* Supabase tetap cukup berisi `/auth/callback` tanpa query. PIN lama baru dihapus setelah login Google berhasil.
 
 ### 4.3 Menulis dengan simpan otomatis
 
@@ -344,8 +352,11 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--switch-on` / `--switch-off` / `--switch-thumb` | `#EF6F9A` / `#F3E3EA` / `#FFFFFF` | `#F5B9CF` / `#3A3E6E` / `#FFFFFF` |
 | `--logo-line` / `--logo-moon` (motif logo layar masuk) | `#2A1F24` / `#DCE8F5` | `#F5B9CF` / `#2C3A66` |
 | `--google-badge` / `--google-badge-text` (lencana "G") | `#FFFFFF` / `#2A1F24` | `#FFFFFF` / `#2A1F24` |
+| `--pin-dot` / `--pin-dot-empty` (titik PIN terisi / kosong) | `#EF6F9A` / `#D9789E` | `#F5B9CF` / `#8F8BB8` |
+| `--key-line` (garis tombol angka PIN) | `#2A1F24` | `#4A4E86` |
+| `--lock-moon` (isian bulan sabit layar kunci; garisnya `--logo-line`) | `#DCE8F5` | `#2C2F55` |
 
-Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Nilai lengkap ada di `src/styles/tokens.css`.
+Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
 ### 6.2 Tema mood
 
@@ -412,7 +423,7 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 - **RLS di semua tabel** adalah lapis utama. Setiap migrasi baru wajib menyertakan policy.
 - Kunci `SUPABASE_SECRET_KEY` hanya ada di env server Vercel, untuk cron pembersihan demo dan skrip seed. Kunci ini tidak pernah diimpor oleh kode yang bisa sampai ke klien.
 - PIN di-hash di Postgres (`pgcrypto` bcrypt). Tabel `user_pins` tidak punya policy, sehingga tidak bisa dibaca dari klien.
-- Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure`, `sameSite=lax`.
+- Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure` (di produksi), `sameSite=lax`.
 - Tidak ada isi entri di log, URL, atau analytics. Query pencarian juga tidak dicatat.
 - Header keamanan lewat `next.config`: `Content-Security-Policy`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
 - Backup: Supabase Free tidak menyediakan Point-in-Time Recovery. Ekspor JSON (SET-4) ditambah `supabase db dump` mingguan ke penyimpanan pribadi.

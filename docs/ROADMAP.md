@@ -109,25 +109,25 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** isi diary selalu terlindungi PIN.
 **Branch:** `fase-2-pin`
 
-- [ ] **2.1** `feat(db): tabel user_pins dan fungsi pin`
+- [x] **2.1** `feat(db): tabel user_pins dan fungsi pin`
   - Kerjakan: migrasi `<timestamp>_pin.sql`: `user_pins` (RLS aktif, tanpa policy), fungsi `set_pin`, `verify_pin`, `change_pin`, `has_pin`, `reset_pin` (pgcrypto); test pgTAP untuk lockout
   - Selesai bila: salah 5× → `retry_after` terisi; tabel tidak bisa di-SELECT dari klien
-- [ ] **2.2** `feat(pin): komponen keypad dan titik pin`
+- [x] **2.2** `feat(pin): komponen keypad dan titik pin`
   - Kerjakan: `features/pin/components/{Keypad,PinDots,Steps}.tsx`, versi terang & malam sesuai mockup, input keyboard fisik juga bisa
   - Selesai bila: mengetik 4 angka mengisi titik; tombol hapus berfungsi
-- [ ] **2.3** `feat(pin): halaman buat pin pertama kali (AUTH-3)`
+- [x] **2.3** `feat(pin): halaman buat pin pertama kali (AUTH-3)`
   - Kerjakan: `/pin/buat` (masukkan → ulangi), validasi PIN lemah, callback mengarahkan ke sini jika `has_pin()` false
   - Selesai bila: PIN tersimpan dan pengguna diarahkan ke `/`
-- [ ] **2.4** `feat(pin): cookie buka kunci dan halaman kunci (AUTH-4)`
+- [x] **2.4** `feat(pin): cookie buka kunci dan halaman kunci (AUTH-4)`
   - Kerjakan: `lib/unlock-cookie.ts` (HMAC Web Crypto), `/kunci`, Server Action `unlockWithPin`, `proxy.ts` mengecek `fl_unlock` + parameter `next`
   - Selesai bila: tanpa cookie, setiap route `(app)` diarahkan ke `/kunci`; PIN benar membuka kembali ke halaman asal
-- [ ] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`
+- [x] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`
   - Kerjakan: tampilkan sisa waktu dari `retry_after`, keypad dinonaktifkan selama jeda
   - Selesai bila: salah 5× menampilkan hitung mundur 60 detik
-- [ ] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`
+- [x] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`
   - Kerjakan: sliding expiry di `proxy.ts`, hook `useAutoLock` (visibilitychange + timer)
   - Selesai bila: aplikasi di latar belakang > 1 menit → kembali ke `/kunci`
-- [ ] **2.7** `feat(pin): ganti pin dan lupa pin (AUTH-6, AUTH-7)`
+- [x] **2.7** `feat(pin): ganti pin dan lupa pin (AUTH-6, AUTH-7)`
   - Kerjakan: `/pengaturan/ganti-pin` (3 langkah), tautan "lupa PIN?" → keluar → login → `reset_pin` → `/pin/buat`
   - Selesai bila: kedua alur berjalan; E2E untuk ganti PIN lulus
 

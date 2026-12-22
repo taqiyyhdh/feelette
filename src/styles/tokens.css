@@ -39,6 +39,13 @@
   --google-badge: #ffffff;
   --google-badge-text: #2a1f24;
 
+  /* layar PIN: titik terisi, titik kosong, dan garis tombol angka */
+  --pin-dot: #ef6f9a;
+  --pin-dot-empty: #d9789e;
+  --key-line: #2a1f24;
+  /* isian bulan sabit di layar kunci; garisnya memakai --logo-line */
+  --lock-moon: #dce8f5;
+
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
   --page-pattern-position: 0 0;
@@ -73,6 +80,11 @@
   --logo-moon: #2c3a66;
   --google-badge: #ffffff;
   --google-badge-text: #2a1f24;
+
+  --pin-dot: #f5b9cf;
+  --pin-dot-empty: #8f8bb8;
+  --key-line: #4a4e86;
+  --lock-moon: #2c2f55;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),
