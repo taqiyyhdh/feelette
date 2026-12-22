@@ -198,7 +198,7 @@ $$;
 | `lockDiary` | `next` | hapus `fl_unlock` → `/kunci?next=` (kunci otomatis) |
 | `forgotPin` | — | keluar + hapus `fl_unlock` + pasang penanda `fl_lupa_pin` (10 menit) → `/masuk?lupa=1` |
 | `searchArchive` | `{ q, mood?, tag?, cursor? }` | baca, bukan tulis: pencarian kata dan "muat lebih banyak" di arsip. Lewat action supaya kata yang dicari tidak masuk URL (AGENTS aturan 4); filter mood/tag tetap di query string |
-| `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
+| `updateSettings` | sebagian dari `{ moodTheme, themeMode, fontSize, promptEnabled, reminderTime, autoLockMinutes }` (kunci lain ditolak) | `{ ok }`. `themeMode` ikut memasang cookie `fl_theme`; `autoLockMinutes` langsung menerbitkan ulang `fl_unlock` dengan ttl baru |
 | `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
 
 Pola setiap action:

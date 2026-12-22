@@ -1,49 +1,96 @@
 import Link from "next/link";
+import { Toggle } from "@/components/ui/Toggle";
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
+import { ReminderSetting } from "@/features/settings/components/ReminderSetting";
+import { SettingChoice } from "@/features/settings/components/SettingChoice";
+import {
+  SETTING_ROW,
+  SettingsSection,
+  SettingText,
+  SettingValue,
+} from "@/features/settings/components/SettingsSection";
+import { SettingToggle } from "@/features/settings/components/SettingToggle";
+import { getProfile } from "@/features/settings/queries";
+import { AUTO_LOCK_OPTIONS, FONT_SIZE_OPTIONS, THEME_OPTIONS } from "@/features/settings/schema";
+import { requireUnlockedUser } from "@/lib/session";
 
-// sementara: diganti halaman pengaturan di langkah 5.1; kartu keamanan dan akun sudah
-// mengikuti mockup
 export const metadata = { title: "pengaturan · feelette" };
 
+// SET-1, SET-2, SET-3, SET-5. Beda dari mockup (docs/design/README.md): "tema malam" menjadi
+// pilihan terang/malam/ikuti sistem, dan baris "kunci dengan PIN" tidak ada karena PIN wajib
 export default async function SettingsPage({ searchParams }: PageProps<"/pengaturan">) {
   // hanya kode yang dikenal; isi query tidak pernah ditampilkan
   const { pin } = await searchParams;
+  const [{ user }, profile] = await Promise.all([requireUnlockedUser(), getProfile()]);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3.5">
       <h1 className="font-hand text-[44px] leading-[1.1]">pengaturan</h1>
-      <p className="text-sm text-sub">tampilan dan kunci otomatis akan diatur di sini.</p>
       {pin === "diganti" && (
         <p role="status" className="text-sm font-semibold text-accent">
           PIN sudah diganti.
         </p>
       )}
 
-      <section aria-labelledby="pengaturan-keamanan" className="mt-4 flex flex-col gap-1.5">
-        <h2 id="pengaturan-keamanan" className="pl-1 font-hand text-[19px] text-sub">
-          keamanan
-        </h2>
-        <div className="rounded-[18px] border-[1.5px] border-line bg-card">
-          <Link
-            href="/pengaturan/ganti-pin"
-            className="flex min-h-14 items-center gap-3 rounded-[16px] px-3.5 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-line"
-          >
-            <span className="grow text-sm font-semibold">ganti PIN</span>
-            <span aria-hidden="true" className="font-hand text-[17px] text-accent">
-              ›
-            </span>
-          </Link>
-        </div>
-      </section>
+      <SettingsSection id="pengaturan-tampilan" title="tampilan">
+        <SettingToggle
+          name="moodTheme"
+          label="tema ikut mood"
+          description="9 tema berganti sesuai mood entri"
+          initial={profile.moodTheme}
+        />
+        <SettingChoice
+          name="themeMode"
+          label="tema"
+          description="terang, malam, atau ikuti perangkat"
+          options={THEME_OPTIONS}
+          initial={profile.themeMode}
+        />
+        <SettingChoice
+          name="fontSize"
+          label="ukuran huruf"
+          description="untuk layar baca dan tulis"
+          options={FONT_SIZE_OPTIONS}
+          initial={profile.fontSize}
+        />
+      </SettingsSection>
 
-      <section aria-labelledby="pengaturan-akun" className="mt-4 flex flex-col gap-1.5">
-        <h2 id="pengaturan-akun" className="pl-1 font-hand text-[19px] text-sub">
-          akun
-        </h2>
-        <div className="rounded-[18px] border-[1.5px] border-line bg-card">
-          <SignOutButton />
+      <SettingsSection id="pengaturan-keamanan" title="keamanan">
+        <Link href="/pengaturan/ganti-pin" className={SETTING_ROW}>
+          <SettingText label="ganti PIN" />
+          <SettingValue>{null}</SettingValue>
+        </Link>
+        <SettingChoice
+          name="autoLockMinutes"
+          label="kunci otomatis"
+          description="saat aplikasi ditinggalkan"
+          options={AUTO_LOCK_OPTIONS}
+          initial={profile.autoLockMinutes}
+        />
+        <div className="flex min-h-14 items-center px-3.5 py-2">
+          {/* WebAuthn di luar MVP; tampil nonaktif sesuai catatan desain */}
+          <Toggle className="w-full" disabled description="segera hadir">
+            sidik jari
+          </Toggle>
         </div>
-      </section>
+      </SettingsSection>
+
+      <SettingsSection id="pengaturan-menulis" title="menulis">
+        <ReminderSetting initial={profile.reminderTime} />
+        <SettingToggle
+          name="promptEnabled"
+          label="prompt harian"
+          description="pertanyaan pemantik di layar tulis"
+          initial={profile.promptEnabled}
+        />
+      </SettingsSection>
+
+      <SettingsSection id="pengaturan-akun" title="akun">
+        <div className={SETTING_ROW}>
+          <SettingText label="akun google" description={user.email} />
+        </div>
+        <SignOutButton />
+      </SettingsSection>
     </div>
   );
 }

@@ -337,3 +337,39 @@ test("alur fase 2: buat PIN, terkunci, lalu dibuka dengan PIN", async ({
   await typePin(page, E2E_PIN);
   await expect(page).toHaveURL("/kalender");
 });
+
+// di file ini (berurutan) karena lama kunci otomatis dibaca ulang dari profil setiap PIN benar
+test("kunci otomatis 5 menit tersimpan dan langsung dipakai cookie PIN (SET-2)", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const { supabase, userId } = await signIn(context, baseURL);
+  const savedMinutes = async () =>
+    (await supabase.from("profiles").select("auto_lock_minutes").single()).data?.auto_lock_minutes;
+  const unlockSecondsLeft = async () => {
+    const cookie = (await context.cookies()).find(({ name }) => name === "fl_unlock");
+    return cookie ? cookie.expires - Date.now() / 1000 : 0;
+  };
+
+  try {
+    await gotoHydrated(page, "/pengaturan");
+    const row = page.getByRole("button", { name: /kunci otomatis/ });
+    await expect(row).toContainText("1 menit");
+
+    await row.click();
+    await page
+      .getByRole("dialog", { name: "kunci otomatis" })
+      .getByRole("radio", { name: "5 menit", exact: true })
+      .click();
+    await expect(row).toContainText("5 menit");
+    await expect.poll(savedMinutes).toBe(5);
+    // cookie diganti saat itu juga dengan masa berlaku 5 menit (bukan 1 menit dari helper)
+    await expect.poll(unlockSecondsLeft).toBeGreaterThan(240);
+
+    await page.reload();
+    await expect(page.getByRole("button", { name: /kunci otomatis/ })).toContainText("5 menit");
+  } finally {
+    await supabase.from("profiles").update({ auto_lock_minutes: 1 }).eq("user_id", userId);
+  }
+});

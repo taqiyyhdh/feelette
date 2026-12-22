@@ -58,3 +58,7 @@ Ikuti gaya layar terdekat untuk bagian berikut:
 - **Fitur foto ditunda ke setelah v1 (PRD §4.2), jadi bagian foto di mockup jangan dibuat:** kotak "foto hari ini" di editor dan baca entri, tombol "tambah foto" di toolbar editor, dan chip filter "ada foto" di arsip. Bagian itu dihapus saja dan elemen di bawahnya langsung naik.
 - **Tombol "stiker bintang" di toolbar editor tidak dibuat**: tidak ada di PRD (ENT-5 hanya tebal, miring, daftar, dan "Aa"). Keputusan pemilik, 2026-12-22.
 - **Memilih mood di beranda langsung membuat entri** lalu membuka editor (`/entri/[id]/edit`); di mockup, chip mood mengarah ke panel mood. Panel mood & tag (langkah 3.5) disisipkan di antara keduanya. Entri yang ditinggal tanpa tulisan tetap tersimpan sebagai catatan mood.
+- **Pengaturan: toggle "tema malam" diganti baris pilihan "tema"** (terang / malam / ikuti sistem), bergaya sama dengan "ukuran huruf". PRD MOOD-4 dan SET-1 meminta tiga pilihan. Keputusan pemilik, 2026-12-22.
+- **Pengaturan: baris "kunci dengan PIN" tidak dibuat.** PIN selalu wajib (AUTH-4), jadi tidak ada toggle untuk mematikannya. Keputusan pemilik, 2026-12-22.
+- **Pengaturan: keterangan "pengingat menulis" menjadi "jam menulis harian · notifikasi menyusul"**, karena jam pengingat baru disimpan (SET-3) dan notifikasi belum ada. Nilai "mati" tampil bila jam belum dipilih.
+- **Pengaturan: "ekspor diary" hanya JSON** (SET-4, langkah 5.3); PDF tidak ada di PRD.
