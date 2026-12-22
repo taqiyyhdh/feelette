@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./helpers/a11y";
 import { signIn } from "./helpers/auth";
 import { clearLookBack, LOOK_BACK_MONTH, seedLookBack } from "./helpers/look-back-data";
 
@@ -50,7 +51,7 @@ for (const theme of THEMES) {
     await expect(grid.getByRole("link", { name: "1 november, senang" })).toBeVisible();
     await expect(grid.getByRole("link", { name: "13 november, berat" })).toHaveCSS(
       "background-color",
-      "rgb(94, 122, 168)",
+      "rgb(86, 113, 156)",
     );
     // hari tanpa entri bukan tautan
     await expect(grid.getByRole("link", { name: /^7 november/ })).toHaveCount(0);
@@ -136,6 +137,23 @@ for (const theme of THEMES) {
   });
 }
 
+// 5.5: halaman berdata dipindai axe di kedua tema
+for (const theme of THEMES) {
+  test(`aksesibilitas kalender, rekap, setahun lalu, arsip (tema ${theme === "light" ? "terang" : "malam"})`, async ({
+    page,
+  }) => {
+    for (const path of [
+      `/kalender?bulan=${LOOK_BACK_MONTH}`,
+      `/rekap?bulan=${LOOK_BACK_MONTH}`,
+      "/setahun-lalu",
+      "/arsip",
+    ]) {
+      await open(page, path, theme);
+      await expectNoA11yViolations(page, `${path} (${theme})`);
+    }
+  });
+}
+
 test("arsip: cari kata tanpa memasukkannya ke URL", async ({ page }) => {
   await open(page, "/arsip");
   const search = page.getByRole("searchbox", { name: "cari entri" });
@@ -184,8 +202,10 @@ test("arsip: filter mood dan tag lewat query string", async ({ page }) => {
 
 test("arsip: muat lebih banyak", async ({ page }) => {
   await open(page, "/arsip?mood=senang");
-  // 7 entri senang di data uji: muat semua tanpa tombol
-  await expect(archiveCards(page)).toHaveCount(7);
+  // 7 entri senang di data uji: muat semua tanpa tombol. Dihitung di grup november saja:
+  // entry.spec.ts (paralel) bisa sedang punya entri senang bertanggal hari ini
+  const november = page.getByRole("region", { name: "november 2026" });
+  await expect(november.locator('a[href^="/entri/"]')).toHaveCount(7);
   await expect(page.getByRole("button", { name: "muat lebih banyak" })).toHaveCount(0);
 
   await open(page, "/arsip");

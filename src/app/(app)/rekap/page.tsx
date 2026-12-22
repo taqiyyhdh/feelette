@@ -19,13 +19,13 @@ function Stat({ value, label, mood }: { value: ReactNode; label: string; mood?: 
       data-mood={mood}
       className={cx(
         "flex flex-col rounded-2xl border-[1.5px] border-line px-3 py-2.5",
-        mood ? "bg-mood-dot text-on-mood" : "bg-card",
+        mood ? "bg-mood-dot text-mood-on-dot" : "bg-card",
       )}
     >
       <span className={cx("font-hand leading-[1.1]", mood ? "text-[26px]" : "text-[30px]")}>
         {value}
       </span>
-      <span className={cx("text-xs", mood ? "text-on-mood" : "text-sub")}>{label}</span>
+      <span className={cx("text-xs", mood ? "text-mood-on-dot" : "text-sub")}>{label}</span>
     </div>
   );
 }

@@ -20,3 +20,17 @@ export function SystemTheme({ active }: { active: boolean }) {
 
   return null;
 }
+
+// Skrip inline tema "ikuti sistem" (isinya string tetap dari kode sendiri, bukan isi pengguna;
+// AGENTS aturan 8). Hasil render server dieksekusi browser sebelum halaman tampil. Bila React
+// membuat ulang elemen ini di klien, type "text/plain" membuatnya jadi blok data: tidak
+// dieksekusi (SystemTheme yang mengurus) dan React tidak memberi peringatan tag script
+export function ThemeScript({ code }: { code: string }) {
+  return (
+    <script
+      type={typeof window === "undefined" ? undefined : "text/plain"}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: code }}
+    />
+  );
+}

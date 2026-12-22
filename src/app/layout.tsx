@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Gochi_Hand, Plus_Jakarta_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import { ServiceWorker } from "@/components/ui/ServiceWorker";
-import { SystemTheme } from "@/components/ui/SystemTheme";
+import { SystemTheme, ThemeScript } from "@/components/ui/SystemTheme";
 import {
   parseThemeMode,
   SYSTEM_THEME_SCRIPT,
@@ -74,9 +74,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* skrip statis dari kode sendiri, bukan isi pengguna (AGENTS aturan 8). Selalu
-            dirender (skripnya sendiri memeriksa mode) supaya tidak disisipkan ulang oleh React */}
-        <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />
+        {/* selalu dirender; skripnya sendiri memeriksa mode */}
+        <ThemeScript code={SYSTEM_THEME_SCRIPT} />
       </head>
       <body className="min-h-dvh">
         <SystemTheme active={system} />

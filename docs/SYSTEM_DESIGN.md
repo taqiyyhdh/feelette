@@ -345,11 +345,11 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--ink` | `#2A1F24` | `#F4F1FA` |
 | `--body` | `#4A3440` | `#DDD8EE` |
 | `--sub` | `#6B4A57` | `#C9C4E0` |
-| `--accent` | `#B8336A` | `#F5B9CF` |
+| `--accent` | `#AD2F63` | `#F5B9CF` |
 | `--line` (garis tepi) | `#2A1F24` | `#C9C4E0` |
 | `--dash` | `#D9A3B6` | `#5A5E96` |
 | `--btn` / `--btn-text` | `#2A1F24` / `#FFF6F9` | `#F5B9CF` / `#1F2140` |
-| `--danger` | `#A3261A` | `#E8796B` |
+| `--danger` | `#A3261A` | `#EA8072` |
 | `--danger-text` (teks tombol hapus) | `#FFFFFF` | `#1F2140` |
 | `--danger-soft` / `--danger-ink` (lingkaran ikon dialog hapus) | `#FBE3D6` / `#A3261A` | `#FBE3D6` / `#A3261A` |
 | `--divider` (garis putus antar baris) | `#E9B9CB` | `#4A4E86` |
@@ -375,22 +375,22 @@ Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, p
 
 | Mood | Grup | `--m-bg` | `--m-dot` | `--m-accent` terang | `--m-accent` malam | Motif |
 | --- | --- | --- | --- | --- | --- | --- |
-| bahagia | positif | `#F7C6D6` | `#EF6F9A` | `#A8285C` | `#EF6F9A` | bintang kilau |
-| senang | positif | `#F9D5E0` | `#F7A8C2` | `#B8336A` | `#F7A8C2` | bintang kilau |
+| bahagia | positif | `#F7C6D6` | `#EF6F9A` | `#A02656` | `#EF6F9A` | bintang kilau |
+| senang | positif | `#F9D5E0` | `#F7A8C2` | `#AD2F63` | `#F7A8C2` | bintang kilau |
 | bersyukur | positif | `#FBF0CC` | `#F4D77A` | `#7A5C06` | `#F4D77A` | bunga daisy |
 | biasa | netral | `#F6EEE6` | `#E3D3C3` | `#6E5848` | `#E3D3C3` | awan |
 | lelah | netral | `#E3E9E1` | `#B5C4B1` | `#465946` | `#B5C4B1` | cangkir teh |
 | cemas | berat | `#ECE6F5` | `#C9B8E6` | `#5E4390` | `#C9B8E6` | spiral |
 | kesal | berat | `#FBE3D6` | `#F2A585` | `#9A4220` | `#F2A585` | coretan zigzag |
 | sedih | berat | `#DCE8F5` | `#A9C6E8` | `#2F4E78` | `#A9C6E8` | bulan sabit |
-| berat | berat | `#C9D4E6` | `#5E7AA8` | `#26385E` | `#9DB3DA` | bulan + rintik |
+| berat | berat | `#C9D4E6` | `#56719C` | `#26385E` | `#9DB3DA` | bulan + rintik |
 
 Aturan pemakaian:
 
 - **Terang:** latar halaman entri = `--m-bg`. Teks di atas warna pastel selalu `#2A1F24`.
 - **Malam:** latar tetap `--page`. Garis tepi kartu, motif, dan aksen memakai `--m-accent` versi malam.
 - Titik mood selalu disertai label atau motif.
-- Teks putih hanya dipakai di atas titik mood `berat` (`#5E7AA8`).
+- Teks putih hanya dipakai di atas titik mood `berat` (`#56719C`).
 - Chip tag yang dipilih memakai latar `--m-bg` dengan teks `#2A1F24` (bukan teks berwarna seperti di mockup), supaya kontras ≥ 4,5:1 di semua mood.
 
 Token mood tambahan (langkah 0.4):
@@ -403,7 +403,8 @@ Token mood tambahan (langkah 0.4):
 | `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
 | `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
 | `--m-page` / `--m-card` / `--m-note` | terang `--m-bg` / `--m-tint` / `--m-bg` · malam `--page` / `--card` / `--soft` | halaman baca entri: latar halaman, kartu & tombol, kotak penyemangat (langkah 3.6) |
-| `--m-on-dot` | `--on-mood`, kecuali berat `#FFFFFF` (kedua tema) | angka di atas titik mood (sel kalender, langkah 4.2) |
+| `--m-note-text` | `--m-accent`, kecuali bahagia malam `#F592B4` | teks kotak penyemangat (kontras ≥ 4,5:1 di atas `--soft`, langkah 5.5) |
+| `--m-on-dot` | `--on-mood`, kecuali berat `#FFFFFF` (kedua tema) | teks di atas titik mood: sel kalender, lencana mood di layar baca/editor/kenangan, kotak rekap (langkah 4.2, 5.5) |
 
 \* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 

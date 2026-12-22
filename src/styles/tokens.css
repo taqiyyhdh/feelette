@@ -14,7 +14,7 @@
   --ink: #2a1f24;
   --body: #4a3440;
   --sub: #6b4a57;
-  --accent: #b8336a;
+  --accent: #ad2f63;
   --line: #2a1f24;
   --dash: #d9a3b6;
   --divider: #e9b9cb;
@@ -80,7 +80,7 @@
   --divider: #4a4e86;
   --btn: #f5b9cf;
   --btn-text: #1f2140;
-  --danger: #e8796b;
+  --danger: #ea8072;
   --danger-text: #1f2140;
   --danger-soft: #fbe3d6;
   --danger-ink: #a3261a;
@@ -129,13 +129,13 @@
 [data-mood="bahagia"] {
   --m-bg: #f7c6d6;
   --m-dot: #ef6f9a;
-  --m-deep: #a8285c;
+  --m-deep: #a02656;
   --m-tint: #fce6ee;
 }
 [data-mood="senang"] {
   --m-bg: #f9d5e0;
   --m-dot: #f7a8c2;
-  --m-deep: #b8336a;
+  --m-deep: #ad2f63;
   --m-tint: #fff6f9;
 }
 [data-mood="bersyukur"] {
@@ -176,7 +176,7 @@
 }
 [data-mood="berat"] {
   --m-bg: #c9d4e6;
-  --m-dot: #5e7aa8;
+  --m-dot: #56719c;
   --m-deep: #26385e;
   --m-tint: #f1f4fa;
 }
@@ -194,6 +194,8 @@
   --m-page: var(--m-bg);
   --m-card: var(--m-tint);
   --m-note: var(--m-bg);
+  /* teks di kotak penyemangat; bawaannya aksen mood */
+  --m-note-text: var(--m-accent);
   /* angka di atas titik mood (sel kalender) */
   --m-on-dot: var(--on-mood);
 }
@@ -213,6 +215,8 @@
 /* aksen versi malam: aksen terang terlalu gelap di atas latar malam */
 [data-theme="dark"] [data-mood="bahagia"] {
   --m-accent: #ef6f9a;
+  /* aksen di atas --soft hanya 3,54:1; teks kotak penyemangat dibuat lebih terang (5.5) */
+  --m-note-text: #f592b4;
 }
 [data-theme="dark"] [data-mood="senang"] {
   --m-accent: #f7a8c2;

@@ -45,7 +45,7 @@ export function EntryMetaChips({
         data-mood={mood}
         aria-label={`mood: ${mood}. ganti mood dan tag`}
         onClick={onMoodClick}
-        className={`${chip} gap-1 border-[1.5px] border-line bg-mood-dot font-hand text-base text-on-mood before:absolute before:inset-x-0 before:-inset-y-[7px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line`}
+        className={`${chip} gap-1 border-[1.5px] border-line bg-mood-dot font-hand text-base text-mood-on-dot before:absolute before:inset-x-0 before:-inset-y-[7px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line`}
       >
         {mood}
         <span aria-hidden="true">▾</span>

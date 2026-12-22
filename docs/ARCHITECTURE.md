@@ -146,7 +146,7 @@ State klien hanya untuk UI sementara (sheet terbuka, draf editor, hitungan kunci
 ```css
 /* src/styles/tokens.css (ringkas) */
 :root, [data-theme="light"] {
-  --page: #F9D5E0; --card: #FFF6F9; --ink: #2A1F24; --accent: #B8336A; /* ... */
+  --page: #F9D5E0; --card: #FFF6F9; --ink: #2A1F24; --accent: #AD2F63; /* ... */
 }
 [data-theme="dark"] {
   --page: #1F2140; --card: #2C2F55; --ink: #F4F1FA; --accent: #F5B9CF; /* ... */
