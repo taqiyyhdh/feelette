@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
 import { requireUnlockedUser } from "@/lib/session";
 import {
   createEntrySchema,
@@ -68,4 +70,25 @@ export async function updateEntry(
   revalidatePath("/");
   revalidatePath(`/entri/${id}`);
   return { updatedAt: data.updated_at };
+}
+
+const deleteEntrySchema = z.object({ id: z.uuid() });
+
+// ENT-9: hapus permanen; entry_tags ikut terhapus lewat on delete cascade. Berhasil = ke /arsip
+export async function deleteEntry(input: { id: string }): Promise<EntryActionError> {
+  const { supabase } = await requireUnlockedUser();
+  const parsed = deleteEntrySchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+
+  const { data, error } = await supabase
+    .from("entries")
+    .delete()
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (error) return { error: "failed" };
+  if (data.length === 0) return { error: "notFound" };
+
+  revalidatePath("/");
+  revalidatePath("/arsip");
+  redirect("/arsip");
 }

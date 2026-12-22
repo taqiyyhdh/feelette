@@ -155,7 +155,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`
   - Kerjakan: `MoodSheet` (bottom sheet), `createTag`, `setEntryTags`, pilih dari editor dan beranda
   - Selesai bila: tag baru langsung bisa dipakai; maks. 10 tag per entri
-- [ ] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`
+- [x] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`
   - Kerjakan: `/entri/[id]` dengan `data-mood`, catatan penyemangat per grup mood, navigasi sebelumnya/berikutnya
   - Selesai bila: 9 mood tampil sesuai SYSTEM_DESIGN §6 di mode terang dan malam
 - [ ] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`

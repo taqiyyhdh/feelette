@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { DeleteEntryButton } from "@/features/entries/components/DeleteDialog";
 import { EntryContent } from "@/features/entries/components/EntryContent";
 import { EntryNav } from "@/features/entries/components/EntryNav";
 import { getEntry, getEntryNeighbors } from "@/features/entries/queries";
@@ -68,6 +69,12 @@ export default async function ReadEntryPage({ params }: PageProps<"/entri/[id]">
             <path d="M4 20h4L19 9l-4-4L4 16z" />
           </Icon>
         </Link>
+        <DeleteEntryButton
+          id={entry.id}
+          title={entry.title}
+          entryAt={entry.entry_at}
+          className={roundButton}
+        />
       </header>
       <div aria-hidden="true" className="mx-4 border-t-2 border-dashed border-line opacity-55" />
 
