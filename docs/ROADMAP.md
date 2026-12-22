@@ -121,7 +121,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **2.4** `feat(pin): cookie buka kunci dan halaman kunci (AUTH-4)`
   - Kerjakan: `lib/unlock-cookie.ts` (HMAC Web Crypto), `/kunci`, Server Action `unlockWithPin`, `proxy.ts` mengecek `fl_unlock` + parameter `next`
   - Selesai bila: tanpa cookie, setiap route `(app)` diarahkan ke `/kunci`; PIN benar membuka kembali ke halaman asal
-- [ ] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`
+- [x] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`
   - Kerjakan: tampilkan sisa waktu dari `retry_after`, keypad dinonaktifkan selama jeda
   - Selesai bila: salah 5× menampilkan hitung mundur 60 detik
 - [ ] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNextPath } from "@/lib/safe-path";
-import { requireUser, setUnlockCookie } from "@/lib/session";
+import { clearUnlockCookie, renewUnlockCookie, requireUser, setUnlockCookie } from "@/lib/session";
 import { createPinSchema, pinSchema } from "./schema";
 
 // Hanya kode; teksnya dipilih di klien. PIN tidak pernah masuk log atau pesan galat.
@@ -49,4 +49,18 @@ export async function unlockWithPin(input: { pin: string; next: string }): Promi
 
   await setUnlockCookie(supabase, user.id);
   redirect(safeNextPath(parsed.data.next));
+}
+
+// AUTH-4, dipanggil useAutoLock selama pengguna aktif (menggulir, mengetik) tanpa pindah
+// halaman, supaya membaca lama tidak dianggap tidak aktif. false = sudah terkunci
+export async function keepUnlocked(): Promise<{ unlocked: boolean }> {
+  const { user } = await requireUser();
+  return { unlocked: await renewUnlockCookie(user.id) };
+}
+
+// AUTH-4, dipanggil useAutoLock saat batas tidak aktif terlewati
+export async function lockDiary(next: string) {
+  await requireUser();
+  await clearUnlockCookie();
+  redirect(`/kunci?next=${encodeURIComponent(safeNextPath(next))}`);
 }

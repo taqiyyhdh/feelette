@@ -56,11 +56,17 @@ export async function signIn(
   return { supabase, userId };
 }
 
-// memasang cookie buka kunci yang sah tanpa mengetik PIN (berlaku 1 menit, seperti bawaan)
-export async function unlock(context: BrowserContext, baseURL: string, userId: string) {
+// memasang cookie buka kunci yang sah tanpa mengetik PIN (berlaku 1 menit, seperti bawaan).
+// now di masa lalu menghasilkan cookie yang sudah kedaluwarsa di server
+export async function unlock(
+  context: BrowserContext,
+  baseURL: string,
+  userId: string,
+  { now = Date.now() }: { now?: number } = {},
+) {
   const secret = process.env.PIN_COOKIE_SECRET;
   if (!secret) throw new Error("PIN_COOKIE_SECRET belum diisi di .env.local");
-  const cookie = await createUnlockCookie(userId, 60, secret);
+  const cookie = await createUnlockCookie(userId, 60, secret, now);
   await context.addCookies([
     { name: cookie.name, value: cookie.value, url: baseURL, httpOnly: true },
   ]);

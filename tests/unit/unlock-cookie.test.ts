@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createUnlockCookie, readUnlock, signUnlock, UNLOCK_COOKIE } from "@/lib/unlock-cookie";
+import {
+  createUnlockCookie,
+  readUnlock,
+  signUnlock,
+  UNLOCK_COOKIE,
+  verifyUnlockToken,
+} from "@/lib/unlock-cookie";
 
 // rahasia dan id fiktif khusus test
 const SECRET = "rahasia-test-yang-panjangnya-lebih-dari-32-karakter";
@@ -66,5 +72,14 @@ describe("createUnlockCookie", () => {
       ttl: 300,
     });
     expect(await readUnlock(cookie.value, SECRET, UID, NOW + 300_000)).toBeNull();
+  });
+});
+
+describe("verifyUnlockToken", () => {
+  it("memeriksa tanda tangan dan masa berlaku tanpa cek pemilik", async () => {
+    const token = await signUnlock({ uid: OTHER_UID, exp: nowSeconds + 60, ttl: 300 }, SECRET);
+    expect((await verifyUnlockToken(token, SECRET, NOW))?.ttl).toBe(300);
+    expect(await verifyUnlockToken(token, `${SECRET}-lain`, NOW)).toBeNull();
+    expect(await verifyUnlockToken(token, SECRET, NOW + 60_000)).toBeNull();
   });
 });

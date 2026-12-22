@@ -61,6 +61,17 @@ export async function readUnlock(
   uid: string,
   now = Date.now(),
 ): Promise<UnlockPayload | null> {
+  const payload = await verifyUnlockToken(token, secret, now);
+  return payload?.uid === uid ? payload : null;
+}
+
+// hanya tanda tangan dan masa berlaku, tanpa cek pemilik; untuk keputusan akses selalu
+// pakai readUnlock. Dipakai layout untuk membaca ttl bagi timer kunci otomatis
+export async function verifyUnlockToken(
+  token: string | undefined,
+  secret: string,
+  now = Date.now(),
+): Promise<UnlockPayload | null> {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
@@ -84,7 +95,7 @@ export async function readUnlock(
   } catch {
     return null;
   }
-  if (!isPayload(payload) || payload.uid !== uid || payload.exp * 1000 <= now) return null;
+  if (!isPayload(payload) || payload.exp * 1000 <= now) return null;
   return payload;
 }
 

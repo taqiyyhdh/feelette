@@ -258,8 +258,8 @@ Request ─► proxy.ts
             ├─ route publik (/masuk; /dev/* di luar produksi) ─► lanjut
             ├─ tidak ada user ─────────────────► /masuk
             ├─ route PIN (/kunci, /pin/buat) ─► lanjut
-            ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► /kunci?next=<url>
-            └─ OK ─► perpanjang fl_unlock (sliding, auto_lock_minutes)
+            ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► hapus cookie ─► /kunci?next=<url>
+            └─ OK ─► perpanjang fl_unlock (sliding, ttl), kecuali prefetch dan Server Action
 ```
 
 - Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
@@ -267,7 +267,8 @@ Request ─► proxy.ts
 - Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
 - Parameter `next` disaring `safeNextPath` (`src/lib/safe-path.ts`) di halaman `/kunci` dan di `unlockWithPin`: hanya path di aplikasi ini, bukan `/kunci`, `/pin/buat`, atau `/masuk`. Selain itu, tujuan kembali ke `/`.
 - `/kunci` mengarahkan ke `/pin/buat` bila `has_pin()` false. Proxy tidak memanggil `has_pin()`, jadi setiap request tidak perlu query ke database.
-- Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
+- Redirect dari proxy untuk Server Action (POST + header `next-action`) dikirim sebagai header `x-action-redirect`, bukan redirect HTTP: klien Next tidak bisa memakai redirect HTTP untuk action. Action-nya tidak dijalankan, lalu klien pindah halaman penuh ke tujuan. Perilaku ini dijaga test E2E di `tests/e2e/pin.spec.ts`, jadi periksa lagi saat memperbarui Next.
+- Hook klien `useAutoLock` (dipasang di layout `(app)`) menghitung waktu tidak aktif. Sentuhan, ketikan, dan guliran dihitung aktif. Waktu di latar belakang dihitung tidak aktif dan diperiksa lagi saat tab terlihat (`visibilitychange`, `pageshow`). Selama aktif, action `keepUnlocked` memperpanjang cookie paling sering tiap setengah batas, supaya membaca lama tanpa pindah halaman tidak terkunci. Jika batas terlewati, action `lockDiary` menghapus cookie lalu mengarahkan ke `/kunci?next=<url>`.
 - `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`. Layar kunci dan ganti PIN menampilkan hitung mundur dari `retry_after` dan menonaktifkan keypad. Status jeda baru diketahui setelah mencoba: setelah muat ulang, keypad aktif lagi, dan percobaan berikutnya langsung mengembalikan sisa jeda tanpa dihitung.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
 

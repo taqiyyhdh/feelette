@@ -4,7 +4,12 @@ import { redirect } from "next/navigation";
 import { isAllowedEmail } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
-import { createUnlockCookie, readUnlock, UNLOCK_COOKIE } from "@/lib/unlock-cookie";
+import {
+  createUnlockCookie,
+  readUnlock,
+  UNLOCK_COOKIE,
+  verifyUnlockToken,
+} from "@/lib/unlock-cookie";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -28,13 +33,33 @@ export async function requireUser() {
 }
 
 // AGENTS aturan 2: Server Action yang menyentuh isi diary wajib diary sudah dibuka dengan PIN.
-// proxy.ts sudah memeriksa halaman, tapi action dipanggil lewat POST yang tetap dicek ulang
+// proxy.ts sudah memeriksa, tapi action tetap dicek ulang di sini (lapis kedua)
 export async function requireUnlockedUser() {
   const session = await requireUser();
-  const token = (await cookies()).get(UNLOCK_COOKIE)?.value;
-  const unlock = await readUnlock(token, getServerEnv().PIN_COOKIE_SECRET, session.user.id);
-  if (!unlock) redirect("/kunci");
+  if (!(await readUnlockCookie(session.user.id))) redirect("/kunci");
   return session;
+}
+
+async function readUnlockCookie(uid: string) {
+  const token = (await cookies()).get(UNLOCK_COOKIE)?.value;
+  return readUnlock(token, getServerEnv().PIN_COOKIE_SECRET, uid);
+}
+
+// lama kunci otomatis (detik) untuk timer klien; 60 bila cookie tidak terbaca.
+// halaman (app) sudah melewati proxy, jadi cookie di sini sudah diperiksa pemiliknya
+export async function getUnlockTtl(): Promise<number> {
+  const token = (await cookies()).get(UNLOCK_COOKIE)?.value;
+  const unlock = await verifyUnlockToken(token, getServerEnv().PIN_COOKIE_SECRET);
+  return unlock?.ttl ?? 60;
+}
+
+// sliding expiry untuk Server Action (proxy hanya memperpanjang saat navigasi halaman)
+export async function renewUnlockCookie(uid: string): Promise<boolean> {
+  const unlock = await readUnlockCookie(uid);
+  if (!unlock) return false;
+  const cookie = await createUnlockCookie(uid, unlock.ttl, getServerEnv().PIN_COOKIE_SECRET);
+  (await cookies()).set(cookie.name, cookie.value, cookie.options);
+  return true;
 }
 
 // dipanggil setelah PIN benar; lama berlakunya mengikuti pengaturan kunci otomatis (AUTH-4)
