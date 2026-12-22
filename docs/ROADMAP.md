@@ -210,7 +210,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
   - Kerjakan: `/api/export`, tombol di pengaturan
   - Selesai bila: file JSON berisi semua entri + tag terunduh
-- [ ] **5.4** `feat(pwa): manifest ikon dan service worker`
+- [x] **5.4** `feat(pwa): manifest ikon dan service worker`
   - Kerjakan: `manifest.webmanifest`, ikon 192/512 + maskable, `theme_color` mengikuti tema, cache aset statis saja (bukan data entri)
   - Selesai bila: aplikasi bisa dipasang di Android/iOS
 - [ ] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
