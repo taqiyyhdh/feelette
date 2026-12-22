@@ -345,8 +345,10 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--switch-on` / `--switch-off` / `--switch-thumb` | `#EF6F9A` / `#F3E3EA` / `#FFFFFF` | `#F5B9CF` / `#3A3E6E` / `#FFFFFF` |
 | `--logo-line` / `--logo-moon` (motif logo layar masuk) | `#2A1F24` / `#DCE8F5` | `#F5B9CF` / `#2C3A66` |
 | `--google-badge` / `--google-badge-text` (lencana "G") | `#FFFFFF` / `#2A1F24` | `#FFFFFF` / `#2A1F24` |
+| `--pin-dot` / `--pin-dot-empty` (titik PIN terisi / kosong) | `#EF6F9A` / `#D9789E` | `#F5B9CF` / `#8F8BB8` |
+| `--key-line` (garis tombol angka PIN) | `#2A1F24` | `#4A4E86` |
 
-Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Nilai lengkap ada di `src/styles/tokens.css`.
+Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
 ### 6.2 Tema mood
 

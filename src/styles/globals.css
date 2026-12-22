@@ -31,6 +31,9 @@
   --color-logo-moon: var(--logo-moon);
   --color-google-badge: var(--google-badge);
   --color-google-badge-text: var(--google-badge-text);
+  --color-pin-dot: var(--pin-dot);
+  --color-pin-dot-empty: var(--pin-dot-empty);
+  --color-key-line: var(--key-line);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);

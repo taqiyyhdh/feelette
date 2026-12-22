@@ -36,3 +36,26 @@ test("panel mood terbuka, mood bisa dipilih, tombol pakai menutup", async ({ pag
   await sheet.getByRole("button", { name: "pakai" }).click();
   await expect(sheet).toBeHidden();
 });
+
+test("keypad PIN mengisi titik, menghapus, dan menerima keyboard fisik", async ({ page }) => {
+  const keypad = page.getByRole("group", { name: "papan angka PIN" });
+  const dots = page.getByRole("img", { name: /dari 4 angka terisi/ });
+  await expect(dots).toHaveAccessibleName("0 dari 4 angka terisi");
+
+  for (const digit of ["2", "5", "8"]) await keypad.getByRole("button", { name: digit }).click();
+  await expect(dots).toHaveAccessibleName("3 dari 4 angka terisi");
+
+  await keypad.getByRole("button", { name: "hapus angka" }).click();
+  await expect(dots).toHaveAccessibleName("2 dari 4 angka terisi");
+
+  await page.keyboard.press("0");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("4");
+  await page.keyboard.press("6");
+  await expect(dots).toHaveAccessibleName("4 dari 4 angka terisi");
+  await expect(page.getByRole("status").filter({ hasText: "4 angka terisi" })).toBeVisible();
+
+  // angka ke-5 diabaikan
+  await page.keyboard.press("9");
+  await expect(dots).toHaveAccessibleName("4 dari 4 angka terisi");
+});

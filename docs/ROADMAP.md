@@ -109,7 +109,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** isi diary selalu terlindungi PIN.
 **Branch:** `fase-2-pin`
 
-- [ ] **2.1** `feat(db): tabel user_pins dan fungsi pin`
+- [x] **2.1** `feat(db): tabel user_pins dan fungsi pin`
   - Kerjakan: migrasi `<timestamp>_pin.sql`: `user_pins` (RLS aktif, tanpa policy), fungsi `set_pin`, `verify_pin`, `change_pin`, `has_pin`, `reset_pin` (pgcrypto); test pgTAP untuk lockout
   - Selesai bila: salah 5× → `retry_after` terisi; tabel tidak bisa di-SELECT dari klien
 - [ ] **2.2** `feat(pin): komponen keypad dan titik pin`

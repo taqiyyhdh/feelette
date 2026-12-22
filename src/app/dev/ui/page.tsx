@@ -9,6 +9,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { MOOD_GROUP, MOODS } from "@/features/mood/constants";
 import { Motif } from "@/features/mood/components/Motif";
 import { OverlayDemo } from "./OverlayDemo";
+import { PinDemo } from "./PinDemo";
 
 // halaman uji khusus pengembangan; tidak tersedia di produksi
 export const metadata = { title: "feelette · uji ui" };
@@ -153,6 +154,10 @@ export default async function DevUiPage({ searchParams }: PageProps<"/dev/ui">) 
 
         <Section title="panel & dialog">
           <OverlayDemo />
+        </Section>
+
+        <Section title="keypad PIN">
+          <PinDemo />
         </Section>
 
         <Stitch />
