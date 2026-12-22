@@ -33,14 +33,17 @@ export async function signIn(context: BrowserContext, baseURL: string | undefine
   );
 
   const credentials = { email: E2E_EMAIL, password };
-  let { error } = await supabase.auth.signInWithPassword(credentials);
+  let { data, error } = await supabase.auth.signInWithPassword(credentials);
   // koneksi pertama ke Supabase kadang timeout di jaringan lokal; ulangi sekali
   if (isAuthRetryableFetchError(error)) {
-    ({ error } = await supabase.auth.signInWithPassword(credentials));
+    ({ data, error } = await supabase.auth.signInWithPassword(credentials));
   }
   // hanya kode galat: email dan password tidak boleh muncul di keluaran test
   if (error) throw new Error(`login e2e gagal: ${error.code ?? error.name}`);
-  if (jar.size === 0) throw new Error("login e2e tidak menghasilkan cookie sesi");
+  const userId = data.user?.id;
+  if (jar.size === 0 || !userId) throw new Error("login e2e tidak menghasilkan sesi");
 
   await context.addCookies([...jar].map(([name, value]) => ({ name, value, url: baseURL })));
+  // klien ini memakai sesi akun e2e (tunduk RLS), mis. untuk rpc('reset_pin') di test PIN
+  return { supabase, userId };
 }

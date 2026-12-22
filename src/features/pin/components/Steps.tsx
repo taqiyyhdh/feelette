@@ -16,7 +16,7 @@ export function Steps({ steps, current }: StepsProps) {
           aria-current={i === current ? "step" : undefined}
           className={cx(
             // border transparan di langkah aktif supaya tinggi semua pil sama
-            "rounded-full border-[1.5px] px-3 py-1 font-hand text-[15px] leading-normal",
+            "rounded-full border-[1.5px] px-3 py-1 font-hand text-[15px] leading-[1.1]",
             i === current ? "border-transparent bg-btn text-btn-text" : "border-dash text-sub",
           )}
         >

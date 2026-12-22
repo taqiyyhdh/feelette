@@ -3,8 +3,7 @@ import { isAllowedEmail } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 
-// tujuan sementara selalu "/"; arah PIN (fase 2) menyusul.
-// tujuan tidak diambil dari query supaya tidak bisa dipakai untuk open redirect
+// tujuan ditentukan server (bukan dari query) supaya tidak bisa dipakai untuk open redirect
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
 
@@ -14,7 +13,9 @@ export async function GET(request: NextRequest) {
 
     if (!error) {
       if (isAllowedEmail(data.user.email, getServerEnv().ALLOWED_EMAILS)) {
-        return NextResponse.redirect(new URL("/", request.url));
+        // belum punya PIN (AUTH-3); bila pengecekan gagal (null), ke beranda saja
+        const { data: hasPin } = await supabase.rpc("has_pin");
+        return NextResponse.redirect(new URL(hasPin === false ? "/pin/buat" : "/", request.url));
       }
       // akun Google lain (AUTH-2): scope local menghapus cookie sesi sebelum request
       // pencabutan token, jadi sesi tetap hilang walau jaringan gagal

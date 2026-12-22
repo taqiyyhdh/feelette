@@ -112,7 +112,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **2.1** `feat(db): tabel user_pins dan fungsi pin`
   - Kerjakan: migrasi `<timestamp>_pin.sql`: `user_pins` (RLS aktif, tanpa policy), fungsi `set_pin`, `verify_pin`, `change_pin`, `has_pin`, `reset_pin` (pgcrypto); test pgTAP untuk lockout
   - Selesai bila: salah 5× → `retry_after` terisi; tabel tidak bisa di-SELECT dari klien
-- [ ] **2.2** `feat(pin): komponen keypad dan titik pin`
+- [x] **2.2** `feat(pin): komponen keypad dan titik pin`
   - Kerjakan: `features/pin/components/{Keypad,PinDots,Steps}.tsx`, versi terang & malam sesuai mockup, input keyboard fisik juga bisa
   - Selesai bila: mengetik 4 angka mengisi titik; tombol hapus berfungsi
 - [ ] **2.3** `feat(pin): halaman buat pin pertama kali (AUTH-3)`
