@@ -14,7 +14,8 @@ type RichEditorProps = {
   onReady: (editor: Editor | null) => void;
 };
 
-// dimuat lewat next/dynamic (ssr: false), jadi TipTap hanya diunduh di halaman editor
+// bagian dari EditorScreen yang dimuat lewat next/dynamic (ssr: false): TipTap hanya diunduh
+// di halaman editor
 export default function RichEditor({ initialContent, onChange, onReady }: RichEditorProps) {
   const editor = useEditor({
     extensions: ENTRY_EXTENSIONS,

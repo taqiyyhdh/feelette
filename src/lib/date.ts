@@ -25,3 +25,19 @@ export function formatLongDateWIB(date: Date | string | number): string {
 export function formatEntryChipWIB(date: Date | string | number): string {
   return format(date, "EEEE, d MMM · HH.mm", { in: wib, locale: id }).toLowerCase();
 }
+
+// jam status simpan otomatis: "16.42"
+export function formatTimeWIB(date: Date | string | number): string {
+  return format(date, "HH.mm", { in: wib });
+}
+
+// nilai <input type="datetime-local"> selalu dalam WIB, apa pun zona waktu perangkat
+export function toDateTimeInputWIB(date: Date | string | number): string {
+  return format(date, "yyyy-MM-dd'T'HH:mm", { in: wib });
+}
+
+export function fromDateTimeInputWIB(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

@@ -1,59 +1,76 @@
 "use client";
 
 import type { Editor } from "@tiptap/react";
-import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
-import { formatEntryChipWIB } from "@/lib/date";
-import { updateEntry } from "@/features/entries/actions";
-import { countWords, extractText, type TipTapNode } from "@/features/entries/content-text";
+import { formatTimeWIB } from "@/lib/date";
+import { countWords, extractText } from "@/features/entries/content-text";
 import type { EntryDetail } from "@/features/entries/queries";
 import { MAX_TITLE } from "@/features/entries/schema";
+import { clearDraft } from "../draft";
+import { useAutosave, type SaveStatus } from "../hooks/useAutosave";
+import { EntryMetaChips } from "./EntryMetaChips";
+import RichEditor from "./RichEditor";
 import { Toolbar } from "./Toolbar";
 
-// TipTap tidak dirender di server; kerangka kartu tampil selama modul editor diunduh
-const RichEditor = dynamic(() => import("./RichEditor"), {
-  ssr: false,
-  loading: () => (
-    <div aria-hidden="true" className="flex flex-col gap-3 pt-1">
-      <div className="h-4 w-11/12 rounded-full bg-soft" />
-      <div className="h-4 w-4/5 rounded-full bg-soft" />
-      <div className="h-4 w-2/3 rounded-full bg-soft" />
-    </div>
-  ),
-});
+function StatusText({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
+  if (status.kind === "error") {
+    return (
+      <button
+        type="button"
+        onClick={onRetry}
+        className="min-h-11 truncate font-hand text-base text-danger focus-visible:outline-2 focus-visible:outline-line"
+      >
+        belum tersimpan · coba lagi
+      </button>
+    );
+  }
+  const text = {
+    saved: status.kind === "saved" ? `✦ tersimpan · ${formatTimeWIB(status.at)}` : "",
+    saving: "menyimpan…",
+    conflict: "ada versi lain",
+  }[status.kind];
+  return <span className="truncate font-hand text-base text-sub">{text}</span>;
+}
 
-// layar menulis penuh (ENT-5): kartu kertas bergaris margin, toolbar format di bawah
+// layar menulis penuh (ENT-5 – ENT-8): kartu kertas bergaris margin, toolbar format di bawah.
+// Dirender hanya di klien (EditorLoader) karena draf dibaca dari localStorage saat mulai
 export function EditorScreen({ entry }: { entry: EntryDetail }) {
   const router = useRouter();
   const [editor, setEditor] = useState<Editor | null>(null);
-  const [title, setTitle] = useState(entry.title ?? "");
-  const [content, setContent] = useState<TipTapNode>(entry.content);
-  const [failed, setFailed] = useState(false);
-  const [saving, startSaving] = useTransition();
-  // isi awal hanya dibaca sekali saat editor dibuat
-  const [initialContent] = useState(entry.content);
-  const words = useMemo(() => countWords(extractText(content)), [content]);
+  const [leaving, setLeaving] = useState(false);
+  const { fields, status, update, flush, retry, overwrite } = useAutosave({
+    id: entry.id,
+    updatedAt: entry.updated_at,
+    initial: {
+      title: entry.title ?? "",
+      content: entry.content,
+      weather: entry.weather ?? "",
+      entryAt: entry.entry_at,
+    },
+  });
+  // isi awal editor dibaca sekali (bisa berasal dari draf yang dipulihkan)
+  const [initialContent] = useState(fields.content);
+  const words = useMemo(() => countWords(extractText(fields.content)), [fields.content]);
 
-  function finish() {
-    setFailed(false);
-    startSaving(async () => {
-      const result = await updateEntry({ id: entry.id, title, content });
-      if ("error" in result) return setFailed(true);
-      // sementara ke beranda; halaman baca entri dibuat di langkah 3.6
-      router.push("/");
-    });
+  // "selesai" hanya pergi bila semua sudah tersimpan; "kembali" selalu pergi (draf aman)
+  async function leave(requireSaved: boolean) {
+    setLeaving(true);
+    const saved = await flush();
+    if (requireSaved && !saved) return setLeaving(false);
+    // sementara ke beranda; halaman baca entri dibuat di langkah 3.6
+    router.push("/");
   }
 
   return (
     <div className="flex h-dvh flex-col">
       <header className="flex items-center justify-between gap-3 px-3.5 pt-[50px] pb-2.5">
-        <Link
-          href="/"
+        <button
+          type="button"
           aria-label="kembali ke beranda"
+          onClick={() => leave(false)}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line bg-card text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
         >
           <svg
@@ -69,40 +86,64 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
           >
             <path d="M15 5l-7 7 7 7" />
           </svg>
-        </Link>
-        <p role="status" className="truncate font-hand text-base text-sub">
-          {saving ? "menyimpan…" : failed ? "belum tersimpan · coba lagi" : ""}
-        </p>
+        </button>
+        <div role="status" className="flex min-w-0 justify-center">
+          <StatusText status={status} onRetry={retry} />
+        </div>
         <button
           type="button"
-          onClick={finish}
-          disabled={saving}
+          onClick={() => leave(true)}
+          disabled={leaving || status.kind === "conflict"}
           className={cx(buttonClasses({ size: "md" }), "h-10 px-[18px] text-[19px]")}
         >
           selesai
         </button>
       </header>
 
+      {status.kind === "conflict" && (
+        <div
+          role="alert"
+          className="mx-3 mb-2 flex flex-col gap-2 rounded-[18px] border-[1.5px] border-line bg-card px-4 py-3"
+        >
+          <p className="text-sm text-body">
+            entri ini sudah diubah di tempat lain. pilih versi yang mau dipakai.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                clearDraft(localStorage, entry.id);
+                window.location.reload();
+              }}
+              className={cx(
+                buttonClasses({ variant: "secondary", size: "md" }),
+                "h-11 grow text-lg",
+              )}
+            >
+              muat versi terbaru
+            </button>
+            <button
+              type="button"
+              onClick={overwrite}
+              className={cx(buttonClasses({ size: "md" }), "h-11 grow text-lg")}
+            >
+              timpa
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mx-3 flex-1 overflow-y-auto rounded-t-[22px] border-[1.5px] border-b-0 border-line bg-notebook">
         <div className="relative min-h-full px-5 pt-4">
           <div aria-hidden="true" className="absolute inset-y-0 left-10 w-[1.5px] bg-margin-line" />
           <div className="relative flex flex-col gap-3 pl-7">
-            <div className="flex flex-wrap gap-1.5">
-              <span className="flex h-[30px] items-center rounded-full bg-soft px-3 text-xs text-ink">
-                {formatEntryChipWIB(entry.entry_at)}
-              </span>
-              <span
-                data-mood={entry.mood}
-                className="flex h-[30px] items-center rounded-full border-[1.5px] border-line bg-mood-dot px-3 font-hand text-base text-on-mood"
-              >
-                {entry.mood}
-              </span>
-              {entry.weather && (
-                <span className="flex h-[30px] items-center rounded-full bg-weather-bg px-3 text-xs text-weather-ink">
-                  {entry.weather}
-                </span>
-              )}
-            </div>
+            <EntryMetaChips
+              entryAt={fields.entryAt}
+              mood={entry.mood}
+              weather={fields.weather}
+              onEntryAtChange={(entryAt) => update({ entryAt })}
+              onWeatherChange={(weather) => update({ weather })}
+            />
             {entry.prompt_text && (
               <p className="font-hand text-[17px] leading-snug text-accent">{entry.prompt_text}</p>
             )}
@@ -111,8 +152,8 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
               placeholder="judul (boleh kosong)"
               rows={1}
               maxLength={MAX_TITLE}
-              value={title}
-              onChange={(event) => setTitle(event.target.value.replace(/\n/g, " "))}
+              value={fields.title}
+              onChange={(event) => update({ title: event.target.value.replace(/\n/g, " ") })}
               onKeyDown={(event) => {
                 // enter di judul pindah ke isi, bukan baris baru
                 if (event.key === "Enter") {
@@ -122,7 +163,11 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
               }}
               className="field-sizing-content resize-none bg-transparent font-serif text-[28px] leading-[1.15] font-semibold text-ink outline-none placeholder:text-sub"
             />
-            <RichEditor initialContent={initialContent} onChange={setContent} onReady={setEditor} />
+            <RichEditor
+              initialContent={initialContent}
+              onChange={(content) => update({ content })}
+              onReady={setEditor}
+            />
           </div>
         </div>
       </div>

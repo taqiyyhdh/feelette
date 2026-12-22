@@ -59,11 +59,16 @@ export type CreateEntryInput = z.input<typeof createEntrySchema>;
 
 export const setEntryMoodSchema = z.object({ id: z.uuid(), mood: moodSchema });
 
-// hanya field yang berubah yang dikirim
+// simpan otomatis (ENT-6): updatedAt = versi yang terakhir dilihat editor; force = "timpa"
+// saat konflik antar-tab. Field yang tidak dikirim tidak berubah
 export const updateEntrySchema = z.object({
   id: z.uuid(),
+  updatedAt: z.string().min(1),
+  force: z.boolean().optional(),
   title: titleSchema.optional(),
   content: entryContentSchema.optional(),
+  weather: z.string().trim().max(MAX_WEATHER).optional(),
+  entryAt: z.iso.datetime({ offset: true }).optional(),
 });
 
 export type UpdateEntryInput = z.input<typeof updateEntrySchema>;
@@ -97,5 +102,7 @@ export function toEntryPatch(data: z.output<typeof updateEntrySchema>): TablesUp
   return {
     ...(data.title !== undefined && { title: data.title || null }),
     ...(data.content && contentFields(data.content)),
+    ...(data.weather !== undefined && { weather: data.weather || null }),
+    ...(data.entryAt && { entry_at: data.entryAt, date_key: toDateKeyWIB(data.entryAt) }),
   };
 }

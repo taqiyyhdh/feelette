@@ -70,24 +70,27 @@ export async function setEntryMood(input: {
   return { mood: data.mood };
 }
 
-// ENT-5: simpan judul dan isi dari editor; hanya field yang dikirim yang berubah
+// ENT-6: simpan otomatis. Hanya berhasil bila entri belum diubah tab lain sejak updatedAt,
+// kecuali force ("timpa"). Konflik dan "tidak ada" dibedakan dengan satu query tambahan
 export async function updateEntry(
   input: UpdateEntryInput,
-): Promise<{ updatedAt: string } | EntryActionError> {
+): Promise<{ updatedAt: string } | { conflict: true } | EntryActionError> {
   const { supabase } = await requireUnlockedUser();
   const parsed = updateEntrySchema.safeParse(input);
   if (!parsed.success) return { error: "invalid" };
+  const { id, updatedAt, force } = parsed.data;
 
-  const { data, error } = await supabase
-    .from("entries")
-    .update(toEntryPatch(parsed.data))
-    .eq("id", parsed.data.id)
-    .select("updated_at")
-    .maybeSingle();
+  let query = supabase.from("entries").update(toEntryPatch(parsed.data)).eq("id", id);
+  if (!force) query = query.eq("updated_at", updatedAt);
+  const { data, error } = await query.select("updated_at").maybeSingle();
   if (error) return { error: "failed" };
-  if (!data) return { error: "notFound" };
+
+  if (!data) {
+    const { data: exists } = await supabase.from("entries").select("id").eq("id", id).maybeSingle();
+    return exists ? { conflict: true } : { error: "notFound" };
+  }
 
   revalidatePath("/");
-  revalidatePath(`/entri/${parsed.data.id}`);
+  revalidatePath(`/entri/${id}`);
   return { updatedAt: data.updated_at };
 }

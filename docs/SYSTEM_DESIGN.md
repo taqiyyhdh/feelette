@@ -183,7 +183,7 @@ $$;
 | Action | Input (Zod) | Hasil |
 | --- | --- | --- |
 | `createEntry` | `{ mood, title?, content?, tagIds?, entryAt?, promptText? }` | `{ id }` (dipanggil saat mood dipilih; entri tanpa tulisan tetap tersimpan sebagai catatan mood) |
-| `updateEntry` | `{ id, updatedAt, ...field berubah }` | `{ updatedAt }` atau `{ conflict: true }` |
+| `updateEntry` | `{ id, updatedAt, force?, title?, content?, weather?, entryAt? }` | `{ updatedAt }` atau `{ conflict: true }` (update hanya bila `updated_at` masih sama; `force` = pilihan "timpa"; `entryAt` ikut menghitung ulang `date_key`) |
 | `deleteEntry` | `{ id }` | hapus baris entri (relasi `entry_tags` ikut terhapus lewat cascade), lalu redirect `/arsip` |
 | `setEntryMood` | `{ id, mood }` | `{ mood }` |
 | `createTag` | `{ name }` | `{ id, name }` (idempoten per nama) |

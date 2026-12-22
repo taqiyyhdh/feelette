@@ -9,6 +9,7 @@ import {
 } from "@/features/entries/schema";
 
 const ID = "3f2b8c1e-6a4d-4f7e-9b1a-2c5d8e0f1a2b";
+const AT = "2026-12-22T08:00:00.123456+00:00";
 const docWith = (value: string) => ({
   type: "doc",
   content: [{ type: "paragraph", content: [{ type: "text", text: value }] }],
@@ -142,7 +143,7 @@ describe("updateEntrySchema & toEntryPatch", () => {
       para("halo", [{ type: "bold" }, { type: "italic" }, { type: "handwriting" }]),
       { type: "bulletList", content: [{ type: "listItem", content: [para("satu")] }] },
     );
-    expect(updateEntrySchema.safeParse({ id: ID, content }).success).toBe(true);
+    expect(updateEntrySchema.safeParse({ id: ID, updatedAt: AT, content }).success).toBe(true);
   });
 
   it.each([
@@ -151,21 +152,57 @@ describe("updateEntrySchema & toEntryPatch", () => {
     ["mark link", doc(para("x", [{ type: "link", attrs: { href: "javascript:alert(1)" } }]))],
     ["mark strike", doc(para("x", [{ type: "strike" }]))],
   ])("menolak %s", (_, content) => {
-    expect(updateEntrySchema.safeParse({ id: ID, content }).success).toBe(false);
+    expect(updateEntrySchema.safeParse({ id: ID, updatedAt: AT, content }).success).toBe(false);
   });
 
   it("patch hanya berisi field yang dikirim", () => {
-    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, title: " pagi " }))).toEqual({
+    expect(
+      toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, title: " pagi " })),
+    ).toEqual({
       title: "pagi",
     });
-    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, title: "" }))).toEqual({ title: null });
-    expect(toEntryPatch(updateEntrySchema.parse({ id: ID }))).toEqual({});
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, title: "" }))).toEqual({
+      title: null,
+    });
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT }))).toEqual({});
   });
 
   it("isi baru menghitung ulang content_text dan word_count", () => {
-    const patch = toEntryPatch(updateEntrySchema.parse({ id: ID, content: doc(para("dua kata")) }));
+    const patch = toEntryPatch(
+      updateEntrySchema.parse({ id: ID, updatedAt: AT, content: doc(para("dua kata")) }),
+    );
     expect(patch.content_text).toBe("dua kata");
     expect(patch.word_count).toBe(2);
     expect(patch).not.toHaveProperty("title");
+  });
+});
+
+describe("updateEntrySchema: simpan otomatis", () => {
+  it("wajib membawa updatedAt untuk cek konflik", () => {
+    expect(updateEntrySchema.safeParse({ id: ID, title: "x" }).success).toBe(false);
+  });
+
+  it("cuaca maks. 40 karakter; kosong disimpan null", () => {
+    expect(
+      updateEntrySchema.safeParse({ id: ID, updatedAt: AT, weather: "a".repeat(41) }).success,
+    ).toBe(false);
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, weather: " " }))).toEqual({
+      weather: null,
+    });
+    expect(
+      toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, weather: " hujan " })),
+    ).toEqual({ weather: "hujan" });
+  });
+
+  it("mengubah waktu entri ikut menghitung ulang date_key WIB", () => {
+    const patch = toEntryPatch(
+      updateEntrySchema.parse({ id: ID, updatedAt: AT, entryAt: "2026-12-22T17:30:00.000Z" }),
+    );
+    expect(patch).toEqual({ entry_at: "2026-12-22T17:30:00.000Z", date_key: "2026-12-23" });
+  });
+
+  it("updatedAt dan force tidak ikut ke kolom tabel", () => {
+    const patch = toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, force: true }));
+    expect(patch).toEqual({});
   });
 });

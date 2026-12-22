@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { EditorScreen } from "@/features/editor/components/EditorScreen";
+import { EditorLoader } from "@/features/editor/components/EditorLoader";
 import { getEntry } from "@/features/entries/queries";
 
 export const metadata = { title: "menulis · feelette" };
@@ -10,5 +10,5 @@ export default async function EditEntryPage({ params }: PageProps<"/entri/[id]/e
   const entry = await getEntry(id);
   if (!entry) notFound();
 
-  return <EditorScreen key={entry.id} entry={entry} />;
+  return <EditorLoader key={entry.id} entry={entry} />;
 }
