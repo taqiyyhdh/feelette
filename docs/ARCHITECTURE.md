@@ -35,7 +35,7 @@ feelette/
 ├─ supabase/
 │  ├─ config.jsonc             # dibuat Supabase CLI v3 (`npx supabase init`)
 │  ├─ migrations/              # <timestamp>_init.sql, <timestamp>_pin.sql, <timestamp>_views.sql, ...
-│  ├─ tests/                   # pgTAP: rls.test.sql, pin.test.sql
+│  ├─ tests/                   # pgTAP: rls.test.sql, pin.test.sql, views.test.sql
 │  └─ seed.sql                 # data lokal + akun e2e (hanya Supabase lokal; di feelette-dev akun e2e dibuat di dashboard)
 ├─ public/
 │  ├─ icons/                   # ikon PWA

@@ -155,22 +155,25 @@ create policy "own entry_tags" on entry_tags
 | `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
-| `calendar_month(month date)` | `security invoker` | `date_key, mood` entri terakhir per hari |
-| `monthly_recap(month date)` | `security invoker` | jumlah per mood, grup, 3 tag teratas, daftar `date_key` untuk streak |
+| `calendar_month(month date)` | `security invoker` | `date_key, mood, entry_id` entri terakhir per hari (id untuk membuka entri saat tanggal diketuk) |
+| `monthly_recap(month date)` | `security invoker` | satu baris `(total, mood_counts jsonb, top_tags jsonb, date_keys date[])`: jumlah entri, jumlah per mood, 3 tag teratas `[{name, count}]`, daftar `date_key` unik untuk streak. Grup positif/netral/berat dihitung di TS dari `mood_counts` (`MOOD_GROUP`) |
 
-Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
+Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa, tetap memakai `set search_path = ''`, dan hanya bisa dipanggil peran `authenticated`.
 
 Contoh `calendar_month`:
 
 ```sql
-create function calendar_month(month date)
-returns table (date_key date, mood mood)
-language sql stable security invoker as $$
-  select distinct on (e.date_key) e.date_key, e.mood
-  from entries e
-  where e.date_key >= date_trunc('month', month)::date
-    and e.date_key <  (date_trunc('month', month) + interval '1 month')::date
-  order by e.date_key, e.entry_at desc;
+create function public.calendar_month(month date)
+returns table (date_key date, mood public.mood, entry_id uuid)
+language sql stable security invoker set search_path = '' as $$
+  with bounds as (
+    select month - (extract(day from month)::int - 1) as first_day
+  )
+  select distinct on (e.date_key) e.date_key, e.mood, e.id
+  from public.entries e, bounds b
+  where e.date_key >= b.first_day
+    and e.date_key < (b.first_day + interval '1 month')::date
+  order by e.date_key, e.entry_at desc, e.id desc;
 $$;
 ```
 
