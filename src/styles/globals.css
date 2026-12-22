@@ -41,6 +41,7 @@
   --color-weather-bg: var(--weather-bg);
   --color-weather-ink: var(--weather-ink);
   --color-mark-bg: var(--mark-bg);
+  --color-track: var(--track);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);

@@ -23,7 +23,15 @@ describe("parseMonthParam", () => {
   });
 
   it("nilai tidak sah atau kosong jatuh ke bulan berjalan", () => {
-    for (const value of [undefined, "", "2026-13", "2026-1", "november", ["2026-11"], "2026-11-01"]) {
+    for (const value of [
+      undefined,
+      "",
+      "2026-13",
+      "2026-1",
+      "november",
+      ["2026-11"],
+      "2026-11-01",
+    ]) {
       expect(parseMonthParam(value, current)).toBe(current);
     }
   });

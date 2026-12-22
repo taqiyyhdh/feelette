@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupCounts, toMoodCounts } from "@/features/calendar/recap";
+import { groupCounts, longestStreak, toMoodCounts, topMood } from "@/features/calendar/recap";
 
 describe("toMoodCounts", () => {
   it("mengisi 9 mood, yang tidak ada bernilai 0", () => {
@@ -38,5 +38,42 @@ describe("groupCounts", () => {
 
   it("bulan kosong: semua grup 0", () => {
     expect(groupCounts(toMoodCounts({}))).toEqual({ positif: 0, netral: 0, berat: 0 });
+  });
+});
+
+describe("longestStreak", () => {
+  it("kosong = 0, satu hari = 1", () => {
+    expect(longestStreak([])).toBe(0);
+    expect(longestStreak(["2026-11-05"])).toBe(1);
+  });
+
+  it("mencari deret berurutan terpanjang", () => {
+    expect(
+      longestStreak(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06"]),
+    ).toBe(3);
+  });
+
+  it("tanggal ganda dan urutan acak tidak mengubah hasil", () => {
+    expect(longestStreak(["2026-11-12", "2026-11-10", "2026-11-11", "2026-11-11"])).toBe(3);
+  });
+
+  it("melewati akhir bulan dan akhir tahun", () => {
+    expect(longestStreak(["2026-02-28", "2026-03-01"])).toBe(2);
+    expect(longestStreak(["2026-12-31", "2027-01-01"])).toBe(2);
+    expect(longestStreak(["2028-02-28", "2028-03-01"])).toBe(1);
+  });
+});
+
+describe("topMood", () => {
+  it("mood dengan jumlah terbanyak", () => {
+    expect(topMood(toMoodCounts({ senang: 4, bahagia: 3, sedih: 1 }))).toBe("senang");
+  });
+
+  it("seri dipecah memakai urutan MOODS", () => {
+    expect(topMood(toMoodCounts({ sedih: 2, biasa: 2 }))).toBe("biasa");
+  });
+
+  it("bulan kosong = null", () => {
+    expect(topMood(toMoodCounts({}))).toBeNull();
   });
 });

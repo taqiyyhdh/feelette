@@ -18,7 +18,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalende
     <div className="flex flex-col gap-3">
       <MonthHeader month={month} current={current} />
       <MonthGrid month={month} days={days} today={todayWIB(now)} />
-      <RecapCard moodCounts={recap.moodCounts} />
+      <RecapCard moodCounts={recap.moodCounts} href={`/rekap?bulan=${month}`} />
     </div>
   );
 }

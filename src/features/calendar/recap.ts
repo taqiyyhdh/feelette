@@ -19,3 +19,29 @@ export function groupCounts(counts: MoodCounts): Record<MoodGroup, number> {
   for (const mood of MOODS) groups[MOOD_GROUP[mood]] += counts[mood];
   return groups;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// VIEW-3: deret tanggal berurutan terpanjang dari daftar date_key (yyyy-MM-dd)
+export function longestStreak(dateKeys: readonly string[]): number {
+  // hanya hitungan kalender, jadi UTC aman dipakai
+  const days = [...new Set(dateKeys)]
+    .map((key) => Date.parse(`${key}T00:00:00Z`))
+    .sort((a, b) => a - b);
+  let longest = 0;
+  let run = 0;
+  days.forEach((day, index) => {
+    run = index > 0 && day - days[index - 1] === DAY_MS ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  });
+  return longest;
+}
+
+// mood terbanyak; seri dipecah memakai urutan MOODS, null bila bulan kosong
+export function topMood(counts: MoodCounts): Mood | null {
+  let top: Mood | null = null;
+  for (const mood of MOODS) {
+    if (counts[mood] > 0 && (top === null || counts[mood] > counts[top])) top = mood;
+  }
+  return top;
+}

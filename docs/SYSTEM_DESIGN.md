@@ -362,6 +362,7 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--paper-dot` / `--margin-line` (kertas bertitik dan garis margin editor) | `rgba(239,155,184,.35)` / `#EF9BB8` | `rgba(245,185,207,.18)` / `#8F5A7A` |
 | `--weather-bg` / `--weather-ink` (chip cuaca) | `#DCEBF7` / `#2F4E78` | `#DCEBF7` / `#2F4E78` |
 | `--mark-bg` (sorotan teks tebal di isi entri; teksnya `--on-mood`) | `#F9D5E0` | `#F9D5E0` |
+| `--track` (latar bar per mood di rekap) | `#F3E3EA` | `#3A3E6E` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
@@ -397,6 +398,7 @@ Token mood tambahan (langkah 0.4):
 | `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
 | `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
 | `--m-page` / `--m-card` / `--m-note` | terang `--m-bg` / `--m-tint` / `--m-bg` · malam `--page` / `--card` / `--soft` | halaman baca entri: latar halaman, kartu & tombol, kotak penyemangat (langkah 3.6) |
+| `--m-on-dot` | `--on-mood`, kecuali berat `#FFFFFF` (kedua tema) | angka di atas titik mood (sel kalender, langkah 4.2) |
 
 \* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 

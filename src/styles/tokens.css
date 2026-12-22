@@ -54,6 +54,8 @@
   --weather-bg: #dcebf7;
   --weather-ink: #2f4e78;
   --mark-bg: #f9d5e0;
+  /* latar bar rekap per mood */
+  --track: #f3e3ea;
 
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
@@ -101,6 +103,7 @@
   --weather-bg: #dcebf7;
   --weather-ink: #2f4e78;
   --mark-bg: #f9d5e0;
+  --track: #3a3e6e;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),
