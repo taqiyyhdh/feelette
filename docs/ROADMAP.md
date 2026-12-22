@@ -63,7 +63,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.6** `feat(db): skema awal dengan row level security`
   - Kerjakan: `supabase init`, `supabase migration new init` → `<timestamp>_init.sql` berisi enum, `profiles`, `entries`, `tags`, `entry_tags`, index, trigger `updated_at`, trigger buat `profiles` saat user baru, **dan** RLS + semua policy (SYSTEM_DESIGN §2.3) dalam satu migrasi; generate `src/lib/supabase/types.ts`
   - Selesai bila: `supabase db reset` (lokal) atau `supabase db push` (dev) berhasil; RLS aktif di semua tabel; `types.ts` ter-generate
-- [ ] **0.7** `test(db): test pgtap untuk row level security`
+- [x] **0.7** `test(db): test pgtap untuk row level security`
   - Kerjakan: test pgTAP `supabase/tests/rls.test.sql`
   - Selesai bila: `supabase test db` lulus; user B tidak bisa SELECT/INSERT/UPDATE/DELETE data user A di setiap tabel, termasuk `entry_tags`
 - [ ] **0.8** `chore(db): klien supabase dan tipe database`

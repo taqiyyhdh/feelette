@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { validateEnv } from "./src/lib/env";
+
+// dev, build, dan typecheck (next typegen) gagal bila env wajib kurang (ARCHITECTURE §6)
+validateEnv();
 
 const nextConfig: NextConfig = {
   // AGENTS.md ditulis manual; cegah next dev menyisipkan blok aturan bawaan

@@ -176,18 +176,18 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 
 ## 6. Konfigurasi (env)
 
-| Variabel | Di mana | Keterangan |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | klien + server | URL proyek Supabase |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | klien + server | kunci publishable (`sb_publishable_...`) |
-| `SUPABASE_SECRET_KEY` | server saja | kunci secret (`sb_secret_...`), hanya untuk cron/skrip |
-| `NEXT_PUBLIC_SITE_URL` | klien + server | mis. `https://feelette.vercel.app`, untuk `redirectTo` OAuth |
-| `ALLOWED_EMAILS` | server | daftar email dipisah koma, mis. `kamu@gmail.com` |
-| `PIN_COOKIE_SECRET` | server | 32+ byte acak, untuk tanda tangan `fl_unlock` |
-| `CRON_SECRET` | server | (fase 7) melindungi `/api/cron/*` |
-| `DEMO_ENABLED` | klien + server | (fase 7) `true` untuk menampilkan tombol "coba demo" |
+| Variabel | Di mana | Wajib | Keterangan |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | klien + server | ya | URL proyek Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | klien + server | ya | kunci publishable (`sb_publishable_...`); kunci lain ditolak |
+| `SUPABASE_SECRET_KEY` | server saja | saat klien admin dibuat | kunci secret (`sb_secret_...`), hanya untuk cron/skrip |
+| `NEXT_PUBLIC_SITE_URL` | klien + server | ya | mis. `https://feelette.vercel.app`, untuk `redirectTo` OAuth |
+| `ALLOWED_EMAILS` | server | ya | daftar email dipisah koma, mis. `kamu@gmail.com` (disimpan huruf kecil) |
+| `PIN_COOKIE_SECRET` | server | ya | minimal 32 karakter acak, untuk tanda tangan `fl_unlock` |
+| `CRON_SECRET` | server | tidak (fase 7) | melindungi `/api/cron/*` |
+| `DEMO_ENABLED` | server | tidak, bawaan `false` | (fase 7) `true` untuk menampilkan tombol "coba demo"; dibaca di server saat merender `/masuk` |
 
-`src/lib/env.ts` memvalidasi semuanya saat start. Build gagal jika ada yang kurang.
+`src/lib/env.ts` memvalidasi semuanya lewat `next.config.ts`: `npm run dev`, build, dan typecheck (`next typegen` memuat config) gagal jika variabel wajib kurang. Pesan galat hanya menyebut nama variabel, tidak pernah nilainya.
 
 ---
 
