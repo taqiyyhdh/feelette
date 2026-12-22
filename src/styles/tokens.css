@@ -45,6 +45,15 @@
   --key-line: #2a1f24;
   /* isian bulan sabit di layar kunci; garisnya memakai --logo-line */
   --lock-moon: #dce8f5;
+  /* garis putus kartu prompt dan latar lembut tombol ↻ / chip editor (langkah 3.2) */
+  --dash-strong: #d9789e;
+  --soft: #f9d5e0;
+  /* editor (langkah 3.3): titik kertas, garis margin, chip cuaca, sorotan teks tebal */
+  --paper-dot: rgba(239, 155, 184, 0.35);
+  --margin-line: #ef9bb8;
+  --weather-bg: #dcebf7;
+  --weather-ink: #2f4e78;
+  --mark-bg: #f9d5e0;
 
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
@@ -85,6 +94,13 @@
   --pin-dot-empty: #8f8bb8;
   --key-line: #4a4e86;
   --lock-moon: #2c2f55;
+  --dash-strong: #8f8bb8;
+  --soft: #3a3e6e;
+  --paper-dot: rgba(245, 185, 207, 0.18);
+  --margin-line: #8f5a7a;
+  --weather-bg: #dcebf7;
+  --weather-ink: #2f4e78;
+  --mark-bg: #f9d5e0;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),
@@ -164,11 +180,18 @@
   --m-surface: var(--m-bg);
   --m-line: var(--line);
   --m-motif-fill: var(--m-tint);
+  /* halaman baca entri (langkah 3.6): latar halaman, kartu, dan kotak penyemangat */
+  --m-page: var(--m-bg);
+  --m-card: var(--m-tint);
+  --m-note: var(--m-bg);
 }
 [data-theme="dark"] [data-mood] {
   --m-surface: var(--card);
   --m-line: var(--m-accent);
   --m-motif-fill: var(--card);
+  --m-page: var(--page);
+  --m-card: var(--card);
+  --m-note: var(--soft);
 }
 
 /* aksen versi malam: aksen terang terlalu gelap di atas latar malam */

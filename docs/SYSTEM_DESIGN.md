@@ -182,10 +182,9 @@ $$;
 
 | Action | Input (Zod) | Hasil |
 | --- | --- | --- |
-| `createEntry` | `{ mood, title?, content?, tagIds?, entryAt? }` | `{ id }` |
-| `updateEntry` | `{ id, updatedAt, ...field berubah }` | `{ updatedAt }` atau `{ conflict: true }` |
+| `createEntry` | `{ mood, title?, content?, tagIds?, entryAt?, promptText? }` | `{ id }` (dipanggil saat mood dipilih; entri tanpa tulisan tetap tersimpan sebagai catatan mood) |
+| `updateEntry` | `{ id, updatedAt, force?, mood?, title?, content?, weather?, entryAt? }` | `{ updatedAt }` atau `{ conflict: true }` (update hanya bila `updated_at` masih sama; `force` = pilihan "timpa"; `entryAt` ikut menghitung ulang `date_key`). Ganti mood dari editor juga lewat sini, supaya ikut cek konflik dan draf offline (menggantikan `setEntryMood` dari langkah 3.1) |
 | `deleteEntry` | `{ id }` | hapus baris entri (relasi `entry_tags` ikut terhapus lewat cascade), lalu redirect `/arsip` |
-| `setEntryMood` | `{ id, mood }` | `{ mood }` |
 | `createTag` | `{ name }` | `{ id, name }` (idempoten per nama) |
 | `setEntryTags` | `{ id, tagIds[] }` | `{ tagIds }` |
 | `createPin` | `{ pin, confirm }` | `rpc('set_pin')` + set cookie `fl_unlock` |
@@ -355,6 +354,11 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--pin-dot` / `--pin-dot-empty` (titik PIN terisi / kosong) | `#EF6F9A` / `#D9789E` | `#F5B9CF` / `#8F8BB8` |
 | `--key-line` (garis tombol angka PIN) | `#2A1F24` | `#4A4E86` |
 | `--lock-moon` (isian bulan sabit layar kunci; garisnya `--logo-line`) | `#DCE8F5` | `#2C2F55` |
+| `--dash-strong` (garis putus kartu prompt) | `#D9789E` | `#8F8BB8` |
+| `--soft` (latar lembut tombol ↻ prompt dan chip editor) | `#F9D5E0` | `#3A3E6E` |
+| `--paper-dot` / `--margin-line` (kertas bertitik dan garis margin editor) | `rgba(239,155,184,.35)` / `#EF9BB8` | `rgba(245,185,207,.18)` / `#8F5A7A` |
+| `--weather-bg` / `--weather-ink` (chip cuaca) | `#DCEBF7` / `#2F4E78` | `#DCEBF7` / `#2F4E78` |
+| `--mark-bg` (sorotan teks tebal di isi entri; teksnya `--on-mood`) | `#F9D5E0` | `#F9D5E0` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
@@ -389,6 +393,7 @@ Token mood tambahan (langkah 0.4):
 | `--m-surface` | terang `--m-bg` · malam `--card` | latar kartu bertema mood |
 | `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
 | `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
+| `--m-page` / `--m-card` / `--m-note` | terang `--m-bg` / `--m-tint` / `--m-bg` · malam `--page` / `--card` / `--soft` | halaman baca entri: latar halaman, kartu & tombol, kotak penyemangat (langkah 3.6) |
 
 \* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 

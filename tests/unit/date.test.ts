@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { toDateKeyWIB, todayWIB } from "@/lib/date";
+import {
+  formatLongDateWIB,
+  formatTimeWIB,
+  fromDateTimeInputWIB,
+  toDateKeyWIB,
+  toDateTimeInputWIB,
+  todayWIB,
+} from "@/lib/date";
 
 describe("toDateKeyWIB", () => {
   it("jam 23.30 WIB masih di hari yang sama", () => {
@@ -52,5 +59,34 @@ describe("todayWIB", () => {
 
   it("tanpa argumen memakai waktu sekarang dalam format yyyy-MM-dd", () => {
     expect(todayWIB()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("formatLongDateWIB", () => {
+  it("nama hari dan bulan bahasa Indonesia, huruf kecil, dalam WIB", () => {
+    expect(formatLongDateWIB(new Date("2026-12-16T05:00:00Z"))).toBe("rabu, 16 desember 2026");
+  });
+
+  it("00.30 WIB sudah tanggal berikutnya", () => {
+    expect(formatLongDateWIB(new Date("2026-12-16T17:30:00Z"))).toBe("kamis, 17 desember 2026");
+  });
+});
+
+describe("input waktu entri (WIB)", () => {
+  it("ISO → nilai datetime-local dalam WIB", () => {
+    expect(toDateTimeInputWIB("2026-12-22T17:30:00Z")).toBe("2026-12-23T00:30");
+  });
+
+  it("nilai datetime-local dibaca sebagai WIB", () => {
+    expect(fromDateTimeInputWIB("2026-12-23T00:30")).toBe("2026-12-22T17:30:00.000Z");
+  });
+
+  it("nilai kosong atau rusak ditolak", () => {
+    expect(fromDateTimeInputWIB("")).toBeNull();
+    expect(fromDateTimeInputWIB("2026-13-45T99:99")).toBeNull();
+  });
+
+  it("jam status simpan otomatis", () => {
+    expect(formatTimeWIB("2026-12-22T09:42:00Z")).toBe("16.42");
   });
 });

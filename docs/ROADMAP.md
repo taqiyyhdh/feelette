@@ -140,28 +140,28 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** bisa menulis, menyimpan, membaca, dan menghapus entri bertema mood.
 **Branch:** `fase-3-menulis`
 
-- [ ] **3.1** `feat(entries): skema zod dan action buat entri (ENT-4)`
+- [x] **3.1** `feat(entries): skema zod dan action buat entri (ENT-4)`
   - Kerjakan: `features/entries/schema.ts`, `createEntry`, `setEntryMood`, util `extractText(content)` + unit test
   - Selesai bila: unit test lulus; entri tersimpan dengan `date_key` WIB yang benar
-- [ ] **3.2** `feat(home): beranda tulis hari ini dan prompt (ENT-1, ENT-2)`
+- [x] **3.2** `feat(home): beranda tulis hari ini dan prompt (ENT-1, ENT-2)`
   - Kerjakan: `app/(app)/page.tsx`, `content/prompts.ts` (±60 prompt), `MoodGrid` 3×3, kartu pratinjau entri hari ini
   - Selesai bila: memilih mood membuat entri baru; prompt sama sepanjang hari dan ↻ menggantinya
-- [ ] **3.3** `feat(editor): editor tiptap dan format teks (ENT-5)`
-  - Kerjakan: `features/editor/` (StarterKit, mark `handwriting`, toolbar), halaman `/entri/baru` & `/entri/[id]/edit` sesuai mockup, lazy-load
+- [x] **3.3** `feat(editor): editor tiptap dan format teks (ENT-5)`
+  - Kerjakan: `features/editor/` (StarterKit, mark `handwriting`, toolbar), halaman `/entri/[id]/edit` sesuai mockup, lazy-load. `/entri/baru` tidak dibuat (keputusan pemilik, 2026-12-22): entri sudah dibuat saat mood dipilih
   - Selesai bila: tebal, miring, daftar, dan "Aa" berfungsi dan tersimpan
-- [ ] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
+- [x] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
   - Kerjakan: `updateEntry` dengan cek `updatedAt`, debounce 1,5 detik, status "tersimpan · HH.MM", draf `localStorage`, hitung kata
   - Selesai bila: mematikan jaringan lalu menyalakannya lagi tidak menghilangkan tulisan
-- [ ] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`
+- [x] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`
   - Kerjakan: `MoodSheet` (bottom sheet), `createTag`, `setEntryTags`, pilih dari editor dan beranda
   - Selesai bila: tag baru langsung bisa dipakai; maks. 10 tag per entri
-- [ ] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`
+- [x] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`
   - Kerjakan: `/entri/[id]` dengan `data-mood`, catatan penyemangat per grup mood, navigasi sebelumnya/berikutnya
   - Selesai bila: 9 mood tampil sesuai SYSTEM_DESIGN §6 di mode terang dan malam
-- [ ] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`
+- [x] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`
   - Kerjakan: `DeleteDialog`, `deleteEntry`
   - Selesai bila: setelah dihapus, diarahkan ke `/arsip` dan entri tidak bisa dibuka (404)
-- [ ] **3.8** `test(e2e): alur tulis baca hapus`
+- [x] **3.8** `test(e2e): alur tulis baca hapus`
   - Kerjakan: E2E: pilih mood → tulis → selesai → baca → hapus
   - Selesai bila: E2E lulus di mode terang dan malam
 

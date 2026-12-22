@@ -35,6 +35,12 @@
   --color-pin-dot-empty: var(--pin-dot-empty);
   --color-key-line: var(--key-line);
   --color-lock-moon: var(--lock-moon);
+  --color-dash-strong: var(--dash-strong);
+  --color-soft: var(--soft);
+  --color-margin-line: var(--margin-line);
+  --color-weather-bg: var(--weather-bg);
+  --color-weather-ink: var(--weather-ink);
+  --color-mark-bg: var(--mark-bg);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);
@@ -44,6 +50,8 @@
   --color-mood-surface: var(--m-surface);
   --color-mood-line: var(--m-line);
   --color-mood-motif-fill: var(--m-motif-fill);
+  --color-mood-card: var(--m-card);
+  --color-mood-note: var(--m-note);
 
   --font-hand: var(--font-gochi), cursive;
   --font-serif: var(--font-fraunces), Georgia, serif;
@@ -56,6 +64,30 @@
   background-image: var(--page-pattern);
   background-size: var(--page-pattern-size);
   background-position: var(--page-pattern-position);
+}
+
+/* latar halaman baca entri: pastel mood (terang) atau --page (malam), dengan pola halaman */
+@utility bg-mood-paper {
+  background-color: var(--m-page);
+  background-image: var(--page-pattern);
+  background-size: var(--page-pattern-size);
+  background-position: var(--page-pattern-position);
+}
+
+/* kertas editor: --card bertitik halus */
+@utility bg-notebook {
+  background-color: var(--card);
+  background-image: radial-gradient(var(--paper-dot) 1px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+
+/* ajakan menulis saat isi editor masih kosong (tanpa ekstensi Placeholder) */
+.entry-editor .ProseMirror > p:only-child:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  content: "tulis ceritamu di sini…";
+  color: var(--sub);
+  pointer-events: none;
+  float: left;
+  height: 0;
 }
 
 @layer base {

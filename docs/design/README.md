@@ -30,7 +30,7 @@ Ada dua subfolder: `terang/` (tema terang) dan `malam/` (tema malam). Ukuran lay
 | Ganti PIN | `/pengaturan/ganti-pin` | [png](terang/ganti-pin.png) · [html](terang/ganti-pin.html) | [png](malam/ganti-pin.png) · [html](malam/ganti-pin.html) | AUTH-7 | 2.7 |
 | Tulis hari ini | `/` | [png](terang/tulis.png) · [html](terang/tulis.html) | [png](malam/tulis.png) · [html](malam/tulis.html) | ENT-1, ENT-2, MOOD-1 | 3.2 |
 | Panel mood & tag | komponen `MoodSheet` | [png](terang/panel-mood.png) · [html](terang/panel-mood.html) | [png](malam/panel-mood.png) · [html](malam/panel-mood.html) | MOOD-5 | 3.5 |
-| Editor menulis | `/entri/baru`, `/entri/[id]/edit` | [png](terang/editor.png) · [html](terang/editor.html) | [png](malam/editor.png) · [html](malam/editor.html) | ENT-5 – ENT-8 | 3.3, 3.4 |
+| Editor menulis | `/entri/[id]/edit` | [png](terang/editor.png) · [html](terang/editor.html) | [png](malam/editor.png) · [html](malam/editor.html) | ENT-5 – ENT-8 | 3.3, 3.4 |
 | Baca entri (senang) | `/entri/[id]` | [png](terang/baca-entri-senang.png) · [html](terang/baca-entri-senang.html) | [png](malam/baca-entri-senang.png) · [html](malam/baca-entri-senang.html) | MOOD-3, VIEW-6 | 3.6 |
 | Baca entri (sedih) | `/entri/[id]` | [png](terang/baca-entri-sedih.png) · [html](terang/baca-entri-sedih.html) | [png](malam/baca-entri-sedih.png) · [html](malam/baca-entri-sedih.html) | MOOD-3, VIEW-6 | 3.6 |
 | Dialog hapus | komponen `DeleteDialog` | [png](terang/dialog-hapus.png) · [html](terang/dialog-hapus.html) | [png](malam/dialog-hapus.png) · [html](malam/dialog-hapus.html) | ENT-9 | 3.7 |
@@ -56,3 +56,5 @@ Ikuti gaya layar terdekat untuk bagian berikut:
 - Di mockup, "sidik jari" bertanda *segera hadir*. Fitur ini memang di luar MVP; tampilkan sebagai toggle nonaktif.
 - Tautan "sebelumnya / berikutnya" di layar baca entri masih `#` di mockup. Di aplikasi, tautan ini mengarah ke entri yang sebenarnya.
 - **Fitur foto ditunda ke setelah v1 (PRD §4.2), jadi bagian foto di mockup jangan dibuat:** kotak "foto hari ini" di editor dan baca entri, tombol "tambah foto" di toolbar editor, dan chip filter "ada foto" di arsip. Bagian itu dihapus saja dan elemen di bawahnya langsung naik.
+- **Tombol "stiker bintang" di toolbar editor tidak dibuat**: tidak ada di PRD (ENT-5 hanya tebal, miring, daftar, dan "Aa"). Keputusan pemilik, 2026-12-22.
+- **Memilih mood di beranda langsung membuat entri** lalu membuka editor (`/entri/[id]/edit`); di mockup, chip mood mengarah ke panel mood. Panel mood & tag (langkah 3.5) disisipkan di antara keduanya. Entri yang ditinggal tanpa tulisan tetap tersimpan sebagai catatan mood.
