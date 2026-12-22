@@ -45,28 +45,28 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 2. Commit awal `docs: dokumen perencanaan awal` yang hanya berisi `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `docs/`
 3. Buat branch `fase-0-fondasi`
 
-- [ ] **0.1** `chore: inisialisasi proyek next.js typescript tailwind`
+- [x] **0.1** `chore: inisialisasi proyek next.js typescript tailwind`
   - Kerjakan: `create-next-app` (App Router, TS, Tailwind, ESLint, `src/`) di folder sementara, lalu pindahkan hasilnya ke root repo tanpa menimpa `CLAUDE.md`, `AGENTS.md`, `.claude/`, dan `docs/`. Jika `create-next-app` membuat `AGENTS.md`/`CLAUDE.md` sendiri, buang versi bawaannya. Tambahkan Prettier, `.editorconfig`, `.env.example`
   - Selesai bila: `npm run dev` menampilkan halaman awal; `npm run lint` lulus; dokumen proyek (`CLAUDE.md`, `AGENTS.md`, `.claude/`, `docs/`) tidak berubah
-- [ ] **0.2** `chore: siapkan vitest dan playwright`
+- [x] **0.2** `chore: siapkan vitest dan playwright`
   - Kerjakan: Vitest + `tests/unit/sanity.test.ts`; Playwright dengan proyek viewport 390×844; script `test`, `test:e2e`, `typecheck` di `package.json`
   - Selesai bila: `npm run test` dan `npm run test:e2e` lulus
-- [ ] **0.3** `feat(ui): token tema terang malam dan 9 mood`
+- [x] **0.3** `feat(ui): token tema terang malam dan 9 mood`
   - Kerjakan: `src/styles/tokens.css`, `@theme inline` di `globals.css`, font via `next/font` (Gochi Hand, Fraunces, Plus Jakarta Sans), atribut `data-theme` di `<html>`
   - Selesai bila: halaman uji menampilkan 9 kartu mood yang benar di mode terang dan malam
-- [ ] **0.4** `feat(ui): komponen dasar dan motif mood`
+- [x] **0.4** `feat(ui): komponen dasar dan motif mood`
   - Kerjakan: `components/ui/` (Button, IconButton, Stitch, Chip, Toggle, Sheet, Dialog), `features/mood/constants.ts`, `features/mood/components/Motif.tsx` (8 motif SVG)
   - Selesai bila: semua komponen tampil di `/dev/ui` (route khusus dev, tidak ada di build produksi)
-- [ ] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
+- [x] **0.5** `feat(layout): kerangka aplikasi dan navigasi bawah`
   - Kerjakan: `app/(app)/layout.tsx` (garis jahitan, nav 4 menu, kolom maks. 480 px), `app/error.tsx`, `app/not-found.tsx` bertema
   - Selesai bila: berpindah antar halaman kosong lewat nav berjalan; tampil benar di 390×844
-- [ ] **0.6** `feat(db): skema awal dengan row level security`
+- [x] **0.6** `feat(db): skema awal dengan row level security`
   - Kerjakan: `supabase init`, `supabase migration new init` → `<timestamp>_init.sql` berisi enum, `profiles`, `entries`, `tags`, `entry_tags`, index, trigger `updated_at`, trigger buat `profiles` saat user baru, **dan** RLS + semua policy (SYSTEM_DESIGN §2.3) dalam satu migrasi; generate `src/lib/supabase/types.ts`
   - Selesai bila: `supabase db reset` (lokal) atau `supabase db push` (dev) berhasil; RLS aktif di semua tabel; `types.ts` ter-generate
-- [ ] **0.7** `test(db): test pgtap untuk row level security`
+- [x] **0.7** `test(db): test pgtap untuk row level security`
   - Kerjakan: test pgTAP `supabase/tests/rls.test.sql`
   - Selesai bila: `supabase test db` lulus; user B tidak bisa SELECT/INSERT/UPDATE/DELETE data user A di setiap tabel, termasuk `entry_tags`
-- [ ] **0.8** `chore(db): klien supabase dan tipe database`
+- [x] **0.8** `chore(db): klien supabase dan tipe database`
   - Kerjakan: `lib/supabase/{server,client,admin}.ts`, `lib/env.ts` (validasi Zod), `lib/date.ts` + unit test WIB
   - Selesai bila: test `toDateKeyWIB` lulus, termasuk kasus jam 23.30 WIB yang masih di hari yang sama
 

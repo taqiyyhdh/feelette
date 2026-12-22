@@ -332,6 +332,14 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--dash` | `#D9A3B6` | `#5A5E96` |
 | `--btn` / `--btn-text` | `#2A1F24` / `#FFF6F9` | `#F5B9CF` / `#1F2140` |
 | `--danger` | `#A3261A` | `#E8796B` |
+| `--danger-text` (teks tombol hapus) | `#FFFFFF` | `#1F2140` |
+| `--danger-soft` / `--danger-ink` (lingkaran ikon dialog hapus) | `#FBE3D6` / `#A3261A` | `#FBE3D6` / `#A3261A` |
+| `--divider` (garis putus antar baris) | `#E9B9CB` | `#4A4E86` |
+| `--on-mood` (teks di atas pastel) | `#2A1F24` | `#2A1F24` |
+| `--scrim` (latar di belakang panel/dialog) | `rgba(42,31,36,.45)` | `rgba(8,8,24,.62)` |
+| `--switch-on` / `--switch-off` / `--switch-thumb` | `#EF6F9A` / `#F3E3EA` / `#FFFFFF` | `#F5B9CF` / `#3A3E6E` / `#FFFFFF` |
+
+Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Nilai lengkap ada di `src/styles/tokens.css`.
 
 ### 6.2 Tema mood
 
@@ -353,6 +361,19 @@ Aturan pemakaian:
 - **Malam:** latar tetap `--page`. Garis tepi kartu, motif, dan aksen memakai `--m-accent` versi malam.
 - Titik mood selalu disertai label atau motif.
 - Teks putih hanya dipakai di atas titik mood `berat` (`#5E7AA8`).
+- Chip tag yang dipilih memakai latar `--m-bg` dengan teks `#2A1F24` (bukan teks berwarna seperti di mockup), supaya kontras ≥ 4,5:1 di semua mood.
+
+Token mood tambahan (langkah 0.4):
+
+| Token | Isi | Dipakai |
+| --- | --- | --- |
+| `--m-deep` | sama dengan `--m-accent` terang, **tidak berubah di malam** | motif dan aksen di atas ubin pastel (panel mood tetap pastel di malam) |
+| `--m-tint` | bahagia `#FCE6EE`, senang `#FFF6F9`, bersyukur `#FFFBEA`, biasa `#FFFCF8`, lelah `#F6F9F5`, cemas `#F9F7FC`\*, kesal `#FEF7F3`\*, sedih `#F3F7FC`, berat `#F1F4FA` | isian motif; tombol di layar baca entri |
+| `--m-surface` | terang `--m-bg` · malam `--card` | latar kartu bertema mood |
+| `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
+| `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
+
+\* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 
 ### 6.3 Tipografi
 
@@ -408,7 +429,7 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 | Lapisan | Alat | Yang diuji |
 | --- | --- | --- |
 | Unit | Vitest | `todayWIB`, `toDateKeyWIB`, streak, grup mood, ekstraksi teks TipTap, skema Zod |
-| Database | SQL test (`supabase test db` / pgTAP) | RLS: pengguna B tidak bisa membaca atau mengubah data pengguna A; fungsi PIN & batas percobaan |
+| Database | SQL test pgTAP (`npm run test:db` ke proyek dev tanpa Docker; `supabase test db` bila ada Docker) | RLS: pengguna B tidak bisa membaca atau mengubah data pengguna A; fungsi PIN & batas percobaan |
 | E2E | Playwright (viewport 390×844) | buat PIN → tulis → baca → hapus; kunci otomatis; ganti tema |
 | Aksesibilitas | `@axe-core/playwright` | semua halaman MVP, mode terang dan malam |
 
