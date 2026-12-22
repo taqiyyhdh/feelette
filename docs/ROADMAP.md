@@ -66,7 +66,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **0.7** `test(db): test pgtap untuk row level security`
   - Kerjakan: test pgTAP `supabase/tests/rls.test.sql`
   - Selesai bila: `supabase test db` lulus; user B tidak bisa SELECT/INSERT/UPDATE/DELETE data user A di setiap tabel, termasuk `entry_tags`
-- [ ] **0.8** `chore(db): klien supabase dan tipe database`
+- [x] **0.8** `chore(db): klien supabase dan tipe database`
   - Kerjakan: `lib/supabase/{server,client,admin}.ts`, `lib/env.ts` (validasi Zod), `lib/date.ts` + unit test WIB
   - Selesai bila: test `toDateKeyWIB` lulus, termasuk kasus jam 23.30 WIB yang masih di hari yang sama
 

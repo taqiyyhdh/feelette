@@ -48,7 +48,7 @@ berikutnya: <nomor + judul langkah berikutnya>
 
 - **Node.js LTS** sesuai `.nvmrc`. **Hanya npm.** Jangan membuat `pnpm-lock.yaml` atau `yarn.lock`.
 - Laptop pemilik memakai **Windows**. Script di `package.json` harus jalan di Windows dan Linux: hindari `rm -rf`, `export`, `&&` yang bergantung pada bash. Pakai paket lintas platform (`rimraf`, `cross-env`) atau script Node.
-- Supabase lokal (`supabase start`) butuh **Docker**. Jika Docker tidak tersedia, pakai proyek cloud `feelette-dev` dan beri tahu pemilik.
+- Supabase lokal (`npx supabase start`) butuh **Docker**. Docker belum terpasang di laptop pemilik, jadi dev memakai proyek cloud `feelette-dev` (sudah di-link). Supabase CLI v3 mengarah ke stack lokal secara bawaan: perintah ke cloud wajib memakai `--remote`.
 - Setiap kali meminta pemilik menjalankan perintah terminal, **jelaskan fungsi perintah itu dan tujuannya**, termasuk arti flag penting.
 
 ## Perintah
@@ -57,18 +57,18 @@ berikutnya: <nomor + judul langkah berikutnya>
 npm install
 npm run dev                    # http://localhost:3000
 npm run lint
-npm run typecheck              # tsc --noEmit
+npm run typecheck              # next typegen + tsc --noEmit (butuh .env.local)
 npm run test                   # vitest
 npm run test:e2e               # playwright (viewport 390x844)
 
-supabase start                 # Supabase lokal (butuh Docker)
-supabase migration new <nama>  # buat file migrasi SQL baru
-supabase db reset              # terapkan ulang migrasi + seed (lokal)
-supabase test db               # test pgTAP (RLS, fungsi PIN)
-supabase gen types typescript --local > src/lib/supabase/types.ts
+# Supabase CLI v3 lewat npx; dev memakai proyek cloud feelette-dev (Docker belum ada)
+npx supabase migration new <nama>  # buat file migrasi SQL baru
+npx supabase db push --remote      # terapkan migrasi ke feelette-dev
+npm run db:types                   # generate src/lib/supabase/types.ts dari feelette-dev
+npm run test:db                    # test pgTAP ke feelette-dev; data uji dibatalkan di akhir
 ```
 
-Sebelum commit, wajib lulus: `npm run lint && npm run typecheck && npm run test`. Jika menyentuh SQL, jalankan juga `supabase test db`.
+Sebelum commit, wajib lulus: `npm run lint && npm run typecheck && npm run test`. Jika menyentuh SQL, jalankan juga `npm run test:db`.
 
 ## Stack singkat
 
@@ -136,7 +136,7 @@ Gunakan istilah ini secara konsisten di seluruh antarmuka:
 
 - Perubahan skema hanya lewat file baru di `supabase/migrations/`. **Jangan mengedit migrasi yang sudah di-push.**
 - Nama migrasi deskriptif dengan snake_case (`add_font_size_to_profiles`).
-- Buat file migrasi hanya lewat `supabase migration new <nama>`, yang memberi awalan timestamp otomatis (`<timestamp>_init.sql`). Jangan menamai manual dengan nomor urut (`0001_init.sql`).
+- Buat file migrasi hanya lewat `npx supabase migration new <nama>`, yang memberi awalan timestamp otomatis (`<timestamp>_init.sql`). Jangan menamai manual dengan nomor urut (`0001_init.sql`).
 - Migrasi harus kompatibel ke belakang: tambah dulu, hapus belakangan.
 - Setelah migrasi, generate ulang `src/lib/supabase/types.ts` di commit yang sama.
 - **Data seed, fixture, dan test harus fiktif.** Jangan pernah memakai isi diary asli pemilik.
@@ -180,7 +180,7 @@ Gunakan istilah ini secara konsisten di seluruh antarmuka:
 ## Definisi selesai (per langkah)
 
 - [ ] Kriteria "Selesai bila" di ROADMAP terpenuhi
-- [ ] Lint, typecheck, test (dan `supabase test db` jika ada SQL) lulus
+- [ ] Lint, typecheck, test (dan `npm run test:db` jika ada SQL) lulus
 - [ ] Untuk UI: cocok dengan PNG di `docs/design/` dan tampil benar di 390×844, terang dan malam
 - [ ] Tidak ada hex di komponen, tidak ada data pribadi di log, tidak ada `dangerouslySetInnerHTML` untuk konten pengguna
 - [ ] Dokumen di `docs/` diperbarui jika perilaku atau skema berubah
