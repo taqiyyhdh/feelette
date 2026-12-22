@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { todayWIB } from "@/lib/date";
 import { signIn } from "./helpers/auth";
 
 // semua test di file ini memakai akun e2e yang sama dan membersihkan entrinya sendiri,
@@ -15,8 +16,9 @@ async function setTheme(page: Page, theme: Theme) {
 
 async function cleanUp(context: BrowserContext, baseURL: string | undefined) {
   const { supabase } = await signIn(context, baseURL);
-  // akun e2e fiktif: entry_tags ikut terhapus lewat cascade
-  await supabase.from("entries").delete().not("id", "is", null);
+  // akun e2e fiktif: entry_tags ikut terhapus lewat cascade. Hanya entri mulai hari ini;
+  // entri sebelum hari ini milik look-back.spec.ts yang berjalan paralel
+  await supabase.from("entries").delete().gte("date_key", todayWIB());
   await supabase.from("tags").delete().like("name", "e2e-%");
   return supabase;
 }
@@ -124,7 +126,7 @@ test("tulisan saat offline terkirim setelah online lagi (ENT-7)", async ({
   const supabase = await cleanUp(context, baseURL);
   const { data } = await supabase
     .from("entries")
-    .insert({ mood: "lelah", date_key: "2026-12-22", entry_at: "2026-12-22T08:00:00Z" })
+    .insert({ mood: "lelah", date_key: todayWIB(), entry_at: new Date().toISOString() })
     .select("id")
     .single();
   const id = data?.id ?? "";

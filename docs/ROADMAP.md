@@ -174,22 +174,22 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** kalender, rekap, kenangan, dan arsip.
 **Branch:** `fase-4-melihat-kembali`
 
-- [ ] **4.1** `feat(db): fungsi kalender dan rekap bulanan`
+- [x] **4.1** `feat(db): fungsi kalender dan rekap bulanan`
   - Kerjakan: migrasi `<timestamp>_views.sql` (`calendar_month`, `monthly_recap`, `security invoker`) + test pgTAP
   - Selesai bila: fungsi hanya mengembalikan data milik pemanggil
-- [ ] **4.2** `feat(calendar): kalender mood bulanan (VIEW-1, VIEW-2)`
+- [x] **4.2** `feat(calendar): kalender mood bulanan (VIEW-1, VIEW-2)`
   - Kerjakan: `/kalender?bulan=`, sel per tanggal, cincin hari ini, legenda 9 mood, kartu rekap positif/netral/berat, navigasi bulan
   - Selesai bila: ketuk tanggal membuka entri hari itu; bulan tanpa entri tampil rapi
-- [ ] **4.3** `feat(recap): halaman rekap bulanan (VIEW-3)`
+- [x] **4.3** `feat(recap): halaman rekap bulanan (VIEW-3)`
   - Kerjakan: `/rekap?bulan=`, statistik, bar per mood, 3 tag teratas, util `longestStreak` + unit test
   - Selesai bila: angka cocok dengan data uji
-- [ ] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`
+- [x] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`
   - Kerjakan: `/setahun-lalu`, kartu bertema mood, tampilan kosong yang hangat
   - Selesai bila: entri 16 Des tahun-tahun sebelumnya muncul pada 16 Des
-- [ ] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
+- [x] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
   - Kerjakan: `/arsip` (kelompok per bulan, paginasi kursor 20), pencarian `textSearch` + filter mood/tag lewat query string
   - Selesai bila: mencari satu kata dari isi entri menemukan entri tersebut
-- [ ] **4.6** `test(e2e): kalender rekap dan arsip`
+- [x] **4.6** `test(e2e): kalender rekap dan arsip`
   - Selesai bila: E2E lulus dengan data seed
 
 **Fase selesai bila:** semua halaman MVP ada dan terhubung lewat navigasi.

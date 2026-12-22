@@ -41,6 +41,10 @@
   --color-weather-bg: var(--weather-bg);
   --color-weather-ink: var(--weather-ink);
   --color-mark-bg: var(--mark-bg);
+  --color-track: var(--track);
+  --color-memory-bg: var(--memory-bg);
+  --color-memory-line: var(--memory-line);
+  --color-memory-ink: var(--memory-ink);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);
@@ -52,6 +56,7 @@
   --color-mood-motif-fill: var(--m-motif-fill);
   --color-mood-card: var(--m-card);
   --color-mood-note: var(--m-note);
+  --color-mood-on-dot: var(--m-on-dot);
 
   --font-hand: var(--font-gochi), cursive;
   --font-serif: var(--font-fraunces), Georgia, serif;

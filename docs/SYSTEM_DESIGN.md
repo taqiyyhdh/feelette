@@ -155,22 +155,25 @@ create policy "own entry_tags" on entry_tags
 | `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
-| `calendar_month(month date)` | `security invoker` | `date_key, mood` entri terakhir per hari |
-| `monthly_recap(month date)` | `security invoker` | jumlah per mood, grup, 3 tag teratas, daftar `date_key` untuk streak |
+| `calendar_month(month date)` | `security invoker` | `date_key, mood, entry_id` entri terakhir per hari (id untuk membuka entri saat tanggal diketuk) |
+| `monthly_recap(month date)` | `security invoker` | satu baris `(total, mood_counts jsonb, top_tags jsonb, date_keys date[])`: jumlah entri, jumlah per mood, 3 tag teratas `[{name, count}]`, daftar `date_key` unik untuk streak. Grup positif/netral/berat dihitung di TS dari `mood_counts` (`MOOD_GROUP`) |
 
-Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
+Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa, tetap memakai `set search_path = ''`, dan hanya bisa dipanggil peran `authenticated`.
 
 Contoh `calendar_month`:
 
 ```sql
-create function calendar_month(month date)
-returns table (date_key date, mood mood)
-language sql stable security invoker as $$
-  select distinct on (e.date_key) e.date_key, e.mood
-  from entries e
-  where e.date_key >= date_trunc('month', month)::date
-    and e.date_key <  (date_trunc('month', month) + interval '1 month')::date
-  order by e.date_key, e.entry_at desc;
+create function public.calendar_month(month date)
+returns table (date_key date, mood public.mood, entry_id uuid)
+language sql stable security invoker set search_path = '' as $$
+  with bounds as (
+    select month - (extract(day from month)::int - 1) as first_day
+  )
+  select distinct on (e.date_key) e.date_key, e.mood, e.id
+  from public.entries e, bounds b
+  where e.date_key >= b.first_day
+    and e.date_key < (b.first_day + interval '1 month')::date
+  order by e.date_key, e.entry_at desc, e.id desc;
 $$;
 ```
 
@@ -194,6 +197,7 @@ $$;
 | `keepUnlocked` | — | perpanjang `fl_unlock` selama pengguna aktif (`useAutoLock`) |
 | `lockDiary` | `next` | hapus `fl_unlock` → `/kunci?next=` (kunci otomatis) |
 | `forgotPin` | — | keluar + hapus `fl_unlock` + pasang penanda `fl_lupa_pin` (10 menit) → `/masuk?lupa=1` |
+| `searchArchive` | `{ q, mood?, tag?, cursor? }` | baca, bukan tulis: pencarian kata dan "muat lebih banyak" di arsip. Lewat action supaya kata yang dicari tidak masuk URL (AGENTS aturan 4); filter mood/tag tetap di query string |
 | `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
 | `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
 
@@ -212,8 +216,8 @@ Pola setiap action:
 | `getEntry(id)` | `/entri/[id]` | entri + tag + id sebelum/sesudah (berdasarkan `entry_at`) |
 | `getCalendar(month)` | `/kalender` | `rpc('calendar_month')` |
 | `getMonthlyRecap(month)` | `/rekap`, kartu kalender | `rpc('monthly_recap')` + hitung streak di TS |
-| `getOnThisDay()` | `/setahun-lalu` | `extract(month)` & `extract(day)` = hari ini, tahun < sekarang |
-| `searchEntries(q, filters, cursor)` | `/arsip` | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag, 20 per halaman |
+| `getOnThisDay(today)` | `/setahun-lalu`, kartu kalender | ambil tahun entri tertua, susun daftar `date_key` tanggal yang sama untuk tiap tahun sebelumnya (29 Feb hanya tahun kabisat), lalu `.in('date_key', keys)`; memakai index `(user_id, date_key)` |
+| `searchEntries({ q, mood, tag, cursor })` | `/arsip` (`src/features/archive/queries.ts`) | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag (tag lewat embed kedua `filter:entry_tags!inner(tag_id)` supaya tag yang tampil tetap lengkap), urut `entry_at desc, id desc`, 20 per halaman dengan kursor `{ at, id }`. Mengembalikan `{ entries, nextCursor, monthCounts }`; `monthCounts` = jumlah entri per bulan yang tampil dengan filter yang sama |
 
 **Streak** dihitung di TypeScript: ambil daftar `date_key` unik bulan itu, urutkan, lalu cari deret tanggal berurutan terpanjang.
 
@@ -359,6 +363,8 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--paper-dot` / `--margin-line` (kertas bertitik dan garis margin editor) | `rgba(239,155,184,.35)` / `#EF9BB8` | `rgba(245,185,207,.18)` / `#8F5A7A` |
 | `--weather-bg` / `--weather-ink` (chip cuaca) | `#DCEBF7` / `#2F4E78` | `#DCEBF7` / `#2F4E78` |
 | `--mark-bg` (sorotan teks tebal di isi entri; teksnya `--on-mood`) | `#F9D5E0` | `#F9D5E0` |
+| `--track` (latar bar per mood di rekap) | `#F3E3EA` | `#3A3E6E` |
+| `--memory-bg` / `--memory-line` / `--memory-ink` (kartu "hari ini, setahun lalu" di kalender) | `#DCEBF7` / `#2F4E78` / `#1F3556` | `#2C3A66` / `#A9C6E8` / `#C9DAF2` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
@@ -394,6 +400,7 @@ Token mood tambahan (langkah 0.4):
 | `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
 | `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
 | `--m-page` / `--m-card` / `--m-note` | terang `--m-bg` / `--m-tint` / `--m-bg` · malam `--page` / `--card` / `--soft` | halaman baca entri: latar halaman, kartu & tombol, kotak penyemangat (langkah 3.6) |
+| `--m-on-dot` | `--on-mood`, kecuali berat `#FFFFFF` (kedua tema) | angka di atas titik mood (sel kalender, langkah 4.2) |
 
 \* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 

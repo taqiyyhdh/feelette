@@ -15,7 +15,7 @@ export type Mood = (typeof MOODS)[number];
 
 export type MoodGroup = "positif" | "netral" | "berat";
 
-// grup tidak disimpan di database; fungsi SQL rekap memakai pemetaan yang sama
+// grup tidak disimpan di database; rekap menghitungnya di TS dari jumlah per mood
 export const MOOD_GROUP: Record<Mood, MoodGroup> = {
   bahagia: "positif",
   senang: "positif",

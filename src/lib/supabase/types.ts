@@ -192,6 +192,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      calendar_month: {
+        Args: { month: string }
+        Returns: {
+          date_key: string
+          entry_id: string
+          mood: Database["public"]["Enums"]["mood"]
+        }[]
+      }
       change_pin: {
         Args: { new_pin: string; old_pin: string }
         Returns: {
@@ -200,6 +208,15 @@ export type Database = {
         }[]
       }
       has_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      monthly_recap: {
+        Args: { month: string }
+        Returns: {
+          date_keys: string[]
+          mood_counts: Json
+          top_tags: Json
+          total: number
+        }[]
+      }
       reset_pin: { Args: Record<PropertyKey, never>; Returns: undefined }
       set_pin: { Args: { pin: string }; Returns: undefined }
       verify_pin: {
