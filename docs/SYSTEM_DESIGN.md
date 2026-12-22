@@ -197,6 +197,7 @@ $$;
 | `keepUnlocked` | — | perpanjang `fl_unlock` selama pengguna aktif (`useAutoLock`) |
 | `lockDiary` | `next` | hapus `fl_unlock` → `/kunci?next=` (kunci otomatis) |
 | `forgotPin` | — | keluar + hapus `fl_unlock` + pasang penanda `fl_lupa_pin` (10 menit) → `/masuk?lupa=1` |
+| `searchArchive` | `{ q, mood?, tag?, cursor? }` | baca, bukan tulis: pencarian kata dan "muat lebih banyak" di arsip. Lewat action supaya kata yang dicari tidak masuk URL (AGENTS aturan 4); filter mood/tag tetap di query string |
 | `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
 | `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
 
@@ -216,7 +217,7 @@ Pola setiap action:
 | `getCalendar(month)` | `/kalender` | `rpc('calendar_month')` |
 | `getMonthlyRecap(month)` | `/rekap`, kartu kalender | `rpc('monthly_recap')` + hitung streak di TS |
 | `getOnThisDay(today)` | `/setahun-lalu`, kartu kalender | ambil tahun entri tertua, susun daftar `date_key` tanggal yang sama untuk tiap tahun sebelumnya (29 Feb hanya tahun kabisat), lalu `.in('date_key', keys)`; memakai index `(user_id, date_key)` |
-| `searchEntries(q, filters, cursor)` | `/arsip` | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag, 20 per halaman |
+| `searchEntries({ q, mood, tag, cursor })` | `/arsip` (`src/features/archive/queries.ts`) | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag (tag lewat embed kedua `filter:entry_tags!inner(tag_id)` supaya tag yang tampil tetap lengkap), urut `entry_at desc, id desc`, 20 per halaman dengan kursor `{ at, id }`. Mengembalikan `{ entries, nextCursor, monthCounts }`; `monthCounts` = jumlah entri per bulan yang tampil dengan filter yang sama |
 
 **Streak** dihitung di TypeScript: ambil daftar `date_key` unik bulan itu, urutkan, lalu cari deret tanggal berurutan terpanjang.
 

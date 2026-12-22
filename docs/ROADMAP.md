@@ -183,7 +183,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **4.3** `feat(recap): halaman rekap bulanan (VIEW-3)`
   - Kerjakan: `/rekap?bulan=`, statistik, bar per mood, 3 tag teratas, util `longestStreak` + unit test
   - Selesai bila: angka cocok dengan data uji
-- [ ] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`
+- [x] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`
   - Kerjakan: `/setahun-lalu`, kartu bertema mood, tampilan kosong yang hangat
   - Selesai bila: entri 16 Des tahun-tahun sebelumnya muncul pada 16 Des
 - [ ] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
