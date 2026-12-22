@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   currentMonthWIB,
+  formatDayMonth,
   formatMonthTitle,
   monthGrid,
   parseMonthParam,
+  sameDayInPastYears,
   shiftMonth,
 } from "@/features/calendar/month";
 
@@ -75,5 +77,31 @@ describe("monthGrid", () => {
   it("februari kabisat punya 29 hari", () => {
     expect(monthGrid("2028-02").filter(Boolean)).toHaveLength(29);
     expect(monthGrid("2027-02").filter(Boolean)).toHaveLength(28);
+  });
+});
+
+describe("sameDayInPastYears", () => {
+  it("tanggal yang sama dari tahun lalu sampai tahun tertua, terbaru dulu", () => {
+    expect(sameDayInPastYears("2026-12-16", 2023)).toEqual([
+      "2025-12-16",
+      "2024-12-16",
+      "2023-12-16",
+    ]);
+  });
+
+  it("tahun ini tidak ikut; kosong bila entri tertua dari tahun ini", () => {
+    expect(sameDayInPastYears("2026-12-16", 2026)).toEqual([]);
+  });
+
+  it("29 februari hanya cocok dengan tahun kabisat", () => {
+    expect(sameDayInPastYears("2028-02-29", 2019)).toEqual(["2024-02-29", "2020-02-29"]);
+    expect(sameDayInPastYears("2028-02-28", 2027)).toEqual(["2027-02-28"]);
+  });
+});
+
+describe("formatDayMonth", () => {
+  it("tanggal tanpa nol di depan + nama bulan", () => {
+    expect(formatDayMonth("2026-12-16")).toBe("16 desember");
+    expect(formatDayMonth("2026-03-05")).toBe("5 maret");
   });
 });

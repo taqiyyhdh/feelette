@@ -180,7 +180,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **4.2** `feat(calendar): kalender mood bulanan (VIEW-1, VIEW-2)`
   - Kerjakan: `/kalender?bulan=`, sel per tanggal, cincin hari ini, legenda 9 mood, kartu rekap positif/netral/berat, navigasi bulan
   - Selesai bila: ketuk tanggal membuka entri hari itu; bulan tanpa entri tampil rapi
-- [ ] **4.3** `feat(recap): halaman rekap bulanan (VIEW-3)`
+- [x] **4.3** `feat(recap): halaman rekap bulanan (VIEW-3)`
   - Kerjakan: `/rekap?bulan=`, statistik, bar per mood, 3 tag teratas, util `longestStreak` + unit test
   - Selesai bila: angka cocok dengan data uji
 - [ ] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`

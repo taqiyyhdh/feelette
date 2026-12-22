@@ -56,6 +56,10 @@
   --mark-bg: #f9d5e0;
   /* latar bar rekap per mood */
   --track: #f3e3ea;
+  /* kartu "hari ini, setahun lalu" di kalender */
+  --memory-bg: #dcebf7;
+  --memory-line: #2f4e78;
+  --memory-ink: #1f3556;
 
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
@@ -104,6 +108,9 @@
   --weather-ink: #2f4e78;
   --mark-bg: #f9d5e0;
   --track: #3a3e6e;
+  --memory-bg: #2c3a66;
+  --memory-line: #a9c6e8;
+  --memory-ink: #c9daf2;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),

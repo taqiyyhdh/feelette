@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 
 export const ROUND_LINK =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line bg-card text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line";
@@ -26,10 +27,13 @@ export function Chevron({ direction }: { direction: "left" | "right" }) {
 export function PageHeader({
   backHref,
   title,
+  compact = false,
   children,
 }: {
   backHref: string;
   title: string;
+  // judul panjang (setahun lalu) sedikit lebih kecil supaya muat satu baris
+  compact?: boolean;
   // subjudul kecil di bawah judul
   children?: ReactNode;
 }) {
@@ -40,7 +44,9 @@ export function PageHeader({
           <Chevron direction="left" />
         </Link>
         <div className="flex flex-col">
-          <h1 className="font-hand text-[34px] leading-[1.1]">{title}</h1>
+          <h1 className={cx("font-hand leading-[1.1]", compact ? "text-[32px]" : "text-[34px]")}>
+            {title}
+          </h1>
           {children && <p className="text-xs text-sub">{children}</p>}
         </div>
       </header>

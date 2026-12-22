@@ -215,7 +215,7 @@ Pola setiap action:
 | `getEntry(id)` | `/entri/[id]` | entri + tag + id sebelum/sesudah (berdasarkan `entry_at`) |
 | `getCalendar(month)` | `/kalender` | `rpc('calendar_month')` |
 | `getMonthlyRecap(month)` | `/rekap`, kartu kalender | `rpc('monthly_recap')` + hitung streak di TS |
-| `getOnThisDay()` | `/setahun-lalu` | `extract(month)` & `extract(day)` = hari ini, tahun < sekarang |
+| `getOnThisDay(today)` | `/setahun-lalu`, kartu kalender | ambil tahun entri tertua, susun daftar `date_key` tanggal yang sama untuk tiap tahun sebelumnya (29 Feb hanya tahun kabisat), lalu `.in('date_key', keys)`; memakai index `(user_id, date_key)` |
 | `searchEntries(q, filters, cursor)` | `/arsip` | `textSearch('search', q, { type: 'websearch', config: 'simple' })` + filter mood/tag, 20 per halaman |
 
 **Streak** dihitung di TypeScript: ambil daftar `date_key` unik bulan itu, urutkan, lalu cari deret tanggal berurutan terpanjang.
@@ -363,6 +363,7 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--weather-bg` / `--weather-ink` (chip cuaca) | `#DCEBF7` / `#2F4E78` | `#DCEBF7` / `#2F4E78` |
 | `--mark-bg` (sorotan teks tebal di isi entri; teksnya `--on-mood`) | `#F9D5E0` | `#F9D5E0` |
 | `--track` (latar bar per mood di rekap) | `#F3E3EA` | `#3A3E6E` |
+| `--memory-bg` / `--memory-line` / `--memory-ink` (kartu "hari ini, setahun lalu" di kalender) | `#DCEBF7` / `#2F4E78` / `#1F3556` | `#2C3A66` / `#A9C6E8` / `#C9DAF2` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 

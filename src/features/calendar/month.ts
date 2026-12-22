@@ -69,3 +69,25 @@ export function monthGrid(month: string): (string | null)[] {
 }
 
 export const WEEKDAYS = ["sen", "sel", "rab", "kam", "jum", "sab", "min"] as const;
+
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+// VIEW-4: tanggal yang sama (yyyy-MM-dd) di tahun fromYear s.d. tahun lalu, terbaru dulu.
+// 29 feb hanya ada di tahun kabisat; tanggal tidak sah membuat query Postgres galat
+export function sameDayInPastYears(today: string, fromYear: number): string[] {
+  const year = Number(today.slice(0, 4));
+  const monthDay = today.slice(4);
+  const keys: string[] = [];
+  for (let y = year - 1; y >= fromYear; y--) {
+    if (monthDay === "-02-29" && !isLeapYear(y)) continue;
+    keys.push(`${y}${monthDay}`);
+  }
+  return keys;
+}
+
+// "16 desember" untuk subjudul kenangan
+export function formatDayMonth(dateKey: string): string {
+  return `${Number(dateKey.slice(8))} ${monthName(dateKey.slice(0, 7))}`;
+}
