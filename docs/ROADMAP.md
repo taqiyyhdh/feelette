@@ -95,7 +95,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [ ] **1.5** `feat(auth): keluar dari akun (AUTH-8)`
   - Kerjakan: Server Action `signOut` + tombol sementara di halaman pengaturan
   - Selesai bila: setelah keluar, semua route kembali ke `/masuk`
-- [ ] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
+- [x] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
   - Kerjakan: provider email hanya di lokal, akun `e2e@feelette.test` di `seed.sql`, helper login Playwright
   - Selesai bila: E2E bisa login tanpa Google di lingkungan lokal
   - Catatan: dikerjakan sebelum 1.4 (keputusan pemilik, 2026-12-22) karena test navigasi butuh login setelah route dilindungi. Dengan cloud `feelette-dev`, akun e2e dibuat manual di dashboard (bukan `seed.sql`) dan password-nya di `E2E_PASSWORD`

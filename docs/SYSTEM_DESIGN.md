@@ -241,7 +241,7 @@ Pola setiap action:
 Dua lapis pembatasan:
 
 1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user.
-2. **Aplikasi:** `ALLOWED_EMAILS` dicek di `/auth/callback` dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
+2. **Aplikasi:** `ALLOWED_EMAILS` (`isAllowedEmail` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
 
 ### 4.2 Kunci PIN
 
@@ -252,14 +252,18 @@ Ada dua lapis sesi:
 
 ```
 Request ─► proxy.ts
-            ├─ refresh sesi Supabase
+            ├─ refresh sesi Supabase (getClaims)
+            ├─ ada sesi, email ∉ ALLOWED_EMAILS ─► signOut ─► /masuk?galat=akses
+            ├─ route publik (/masuk; /dev/* di luar produksi) ─► lanjut
             ├─ tidak ada user ─────────────────► /masuk
-            ├─ route publik/PIN (/kunci, /pin/buat) ─► lanjut
+            ├─ route PIN (/kunci, /pin/buat) ─► lanjut
             ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► /kunci?next=<url>
             └─ OK ─► perpanjang fl_unlock (sliding, auto_lock_minutes)
 ```
 
 - Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
+- Di route publik, akun yang ditolak tetap dikeluarkan, tetapi tidak dialihkan, supaya tidak terjadi putaran redirect. Redirect dari proxy selalu membawa cookie dan header anti-cache dari respons proxy, supaya cookie sesi basi ikut terhapus di browser.
+- Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
 - Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
 - `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`. Benar → reset `failed_count`.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.

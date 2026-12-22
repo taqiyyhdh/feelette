@@ -55,11 +55,22 @@ test("callback dengan code tidak sah kembali ke halaman masuk", async ({ page })
   await expect(page).toHaveURL("/masuk");
 });
 
-test("helper login memasang sesi e2e", async ({ page, context, baseURL }) => {
-  await signIn(context, baseURL);
-  await page.goto("/");
+test("tanpa sesi, halaman aplikasi diarahkan ke halaman masuk", async ({ page }) => {
+  for (const path of ["/kalender", "/", "/arsip", "/tidak-ada"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/masuk");
+  }
+  // halaman masuk sendiri tetap terbuka tanpa sesi
+  await page.goto("/masuk");
+  await expect(page.getByRole("button", { name: "masuk dengan Google" })).toBeVisible();
+});
 
-  // sesi masih ada setelah proxy memperbaruinya; cookie bisa terpotong jadi .0, .1, ...
+test("helper login memasang sesi yang dikenali aplikasi", async ({ page, context, baseURL }) => {
+  await signIn(context, baseURL);
+  await page.goto("/kalender");
+
+  // tidak dialihkan ke /masuk, dan sesi masih ada setelah proxy memperbaruinya
+  await expect(page).toHaveURL("/kalender");
   const cookies = await context.cookies();
   expect(cookies.some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(true);
 });

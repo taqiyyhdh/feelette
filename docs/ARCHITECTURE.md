@@ -82,7 +82,7 @@ feelette/
 │  ├─ components/ui/           # Button, IconButton, Sheet, Dialog, Toggle, Stitch, Chip, BottomNav, StatusCard
 │  ├─ lib/
 │  │  ├─ supabase/
-│  │  │  ├─ server.ts          # createServerClient (cookies) + updateSession untuk proxy.ts
+│  │  │  ├─ server.ts          # createServerClient (cookies) + createProxyClient untuk proxy.ts
 │  │  │  ├─ client.ts          # createBrowserClient
 │  │  │  ├─ admin.ts           # klien secret key — HANYA untuk cron/skrip
 │  │  │  └─ types.ts           # hasil generate

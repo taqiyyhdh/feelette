@@ -1,4 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers/auth";
+
+// halaman aplikasi wajib sesi (proxy.ts)
+test.beforeEach(async ({ context, baseURL }) => {
+  await signIn(context, baseURL);
+});
 
 const TABS = [
   { label: "kalender", path: "/kalender", title: "kalender" },
