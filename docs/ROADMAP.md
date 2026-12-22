@@ -127,7 +127,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`
   - Kerjakan: sliding expiry di `proxy.ts`, hook `useAutoLock` (visibilitychange + timer)
   - Selesai bila: aplikasi di latar belakang > 1 menit → kembali ke `/kunci`
-- [ ] **2.7** `feat(pin): ganti pin dan lupa pin (AUTH-6, AUTH-7)`
+- [x] **2.7** `feat(pin): ganti pin dan lupa pin (AUTH-6, AUTH-7)`
   - Kerjakan: `/pengaturan/ganti-pin` (3 langkah), tautan "lupa PIN?" → keluar → login → `reset_pin` → `/pin/buat`
   - Selesai bila: kedua alur berjalan; E2E untuk ganti PIN lulus
 
