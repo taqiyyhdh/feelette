@@ -189,7 +189,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
   - Kerjakan: `/arsip` (kelompok per bulan, paginasi kursor 20), pencarian `textSearch` + filter mood/tag lewat query string
   - Selesai bila: mencari satu kata dari isi entri menemukan entri tersebut
-- [ ] **4.6** `test(e2e): kalender rekap dan arsip`
+- [x] **4.6** `test(e2e): kalender rekap dan arsip`
   - Selesai bila: E2E lulus dengan data seed
 
 **Fase selesai bila:** semua halaman MVP ada dan terhubung lewat navigasi.
