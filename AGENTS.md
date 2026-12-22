@@ -163,7 +163,7 @@ Gunakan istilah ini secara konsisten di seluruh antarmuka:
 - Logika murni (tanggal WIB, streak, grup mood, ekstraksi teks TipTap, daftar izin email) wajib punya unit test.
 - Setiap tabel/fungsi SQL baru wajib punya test pgTAP untuk akses lintas pengguna.
 - Alur utama dijaga E2E. Jangan menghapus atau melewati (`skip`) test yang gagal; perbaiki penyebabnya.
-- E2E login memakai akun `e2e@feelette.test` (provider email hanya aktif di lokal). Jangan mengaktifkan provider email di produksi.
+- E2E login memakai akun `e2e@feelette.test` lewat helper `tests/e2e/helpers/auth.ts` (provider email hanya aktif di lokal dan `feelette-dev`; akun dibuat manual di dashboard, password di `E2E_PASSWORD`). Jangan mengaktifkan provider email di produksi.
 
 ## Git & commit
 

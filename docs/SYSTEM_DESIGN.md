@@ -241,7 +241,7 @@ Pola setiap action:
 Dua lapis pembatasan:
 
 1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user.
-2. **Aplikasi:** `ALLOWED_EMAILS` dicek di `/auth/callback` dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
+2. **Aplikasi:** `ALLOWED_EMAILS` (`isAllowedEmail` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
 
 ### 4.2 Kunci PIN
 
@@ -252,14 +252,18 @@ Ada dua lapis sesi:
 
 ```
 Request ─► proxy.ts
-            ├─ refresh sesi Supabase
+            ├─ refresh sesi Supabase (getClaims)
+            ├─ ada sesi, email ∉ ALLOWED_EMAILS ─► signOut ─► /masuk?galat=akses
+            ├─ route publik (/masuk; /dev/* di luar produksi) ─► lanjut
             ├─ tidak ada user ─────────────────► /masuk
-            ├─ route publik/PIN (/kunci, /pin/buat) ─► lanjut
+            ├─ route PIN (/kunci, /pin/buat) ─► lanjut
             ├─ fl_unlock tidak ada, kedaluwarsa, atau uid beda ─► /kunci?next=<url>
             └─ OK ─► perpanjang fl_unlock (sliding, auto_lock_minutes)
 ```
 
 - Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
+- Di route publik, akun yang ditolak tetap dikeluarkan, tetapi tidak dialihkan, supaya tidak terjadi putaran redirect. Redirect dari proxy selalu membawa cookie dan header anti-cache dari respons proxy, supaya cookie sesi basi ikut terhapus di browser.
+- Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
 - Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
 - `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`. Benar → reset `failed_count`.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
@@ -338,8 +342,10 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--on-mood` (teks di atas pastel) | `#2A1F24` | `#2A1F24` |
 | `--scrim` (latar di belakang panel/dialog) | `rgba(42,31,36,.45)` | `rgba(8,8,24,.62)` |
 | `--switch-on` / `--switch-off` / `--switch-thumb` | `#EF6F9A` / `#F3E3EA` / `#FFFFFF` | `#F5B9CF` / `#3A3E6E` / `#FFFFFF` |
+| `--logo-line` / `--logo-moon` (motif logo layar masuk) | `#2A1F24` / `#DCE8F5` | `#F5B9CF` / `#2C3A66` |
+| `--google-badge` / `--google-badge-text` (lencana "G") | `#FFFFFF` / `#2A1F24` | `#FFFFFF` / `#2A1F24` |
 
-Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Nilai lengkap ada di `src/styles/tokens.css`.
+Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Nilai lengkap ada di `src/styles/tokens.css`.
 
 ### 6.2 Tema mood
 
@@ -433,4 +439,4 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 | E2E | Playwright (viewport 390×844) | buat PIN → tulis → baca → hapus; kunci otomatis; ganti tema |
 | Aksesibilitas | `@axe-core/playwright` | semua halaman MVP, mode terang dan malam |
 
-Login Google tidak bisa diotomatisasi di E2E. Karena itu, **hanya di lingkungan lokal/test**, provider email + kata sandi diaktifkan dengan satu akun uji (`e2e@feelette.test`). Di produksi, provider ini selalu mati.
+Login Google tidak bisa diotomatisasi di E2E. Karena itu, **hanya di lingkungan lokal/test** (termasuk proyek cloud `feelette-dev`), provider email + kata sandi diaktifkan dengan satu akun uji (`e2e@feelette.test`, dibuat manual di dashboard dan ikut `ALLOWED_EMAILS` dev). Helper `tests/e2e/helpers/auth.ts` login dengan akun ini lalu memasang cookie sesi ke browser. Di produksi, provider ini selalu mati.

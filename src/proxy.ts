@@ -1,0 +1,51 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { isAllowedEmail } from "@/lib/allowlist";
+import { getServerEnv } from "@/lib/env";
+import { createProxyClient } from "@/lib/supabase/server";
+
+// rute tanpa sesi; rute lain (termasuk /pin/buat dan /kunci di fase 2) wajib sesi
+function isPublicPath(pathname: string): boolean {
+  if (pathname === "/masuk") return true;
+  // halaman uji komponen; di produksi halaman ini sudah 404
+  return (
+    process.env.NODE_ENV !== "production" && (pathname === "/dev" || pathname.startsWith("/dev/"))
+  );
+}
+
+// redirect ikut membawa cookie (mis. sesi basi yang dihapus) dan header anti-cache
+function redirectTo(path: string, request: NextRequest, from: NextResponse): NextResponse {
+  const redirect = NextResponse.redirect(new URL(path, request.url));
+  for (const cookie of from.cookies.getAll()) redirect.cookies.set(cookie);
+  for (const header of ["cache-control", "expires", "pragma"]) {
+    const value = from.headers.get(header);
+    if (value) redirect.headers.set(header, value);
+  }
+  return redirect;
+}
+
+export async function proxy(request: NextRequest) {
+  const { supabase, response } = createProxyClient(request);
+  // harus langsung setelah klien dibuat: refresh token terjadi di sini
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  const isPublic = isPublicPath(request.nextUrl.pathname);
+
+  // lapis daftar izin ketiga (SYSTEM_DESIGN §4.1): di proxy cookie bisa dihapus,
+  // tidak seperti requireUser() yang dipanggil dari Server Component
+  if (claims && !isAllowedEmail(claims.email, getServerEnv().ALLOWED_EMAILS)) {
+    await supabase.auth.signOut({ scope: "local" });
+    return isPublic ? response() : redirectTo("/masuk?galat=akses", request, response());
+  }
+
+  // tanpa sesi, termasuk verifikasi yang gagal karena jaringan: fail-closed ke layar masuk
+  if (!claims && !isPublic) return redirectTo("/masuk", request, response());
+
+  return response();
+}
+
+export const config = {
+  matcher: [
+    // semua route kecuali aset Next, callback OAuth, health check, dan file statis
+    "/((?!_next/|auth/callback$|api/health$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
+  ],
+};

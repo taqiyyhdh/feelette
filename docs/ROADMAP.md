@@ -80,24 +80,25 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Branch:** `fase-1-auth`
 **Persiapan manual:** buat OAuth Client di Google Cloud Console, aktifkan provider Google di Supabase, daftarkan redirect URL (ARCHITECTURE §7.2).
 
-- [ ] **1.1** `feat(auth): halaman masuk dengan tombol google (AUTH-1)`
+- [x] **1.1** `feat(auth): halaman masuk dengan tombol google (AUTH-1)`
   - Kerjakan: `app/(auth)/masuk/page.tsx` sesuai mockup, `signInWithOAuth({ provider: 'google', redirectTo })`
   - Selesai bila: klik tombol membuka layar pilih akun Google
-- [ ] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
+- [x] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
   - Kerjakan: `app/auth/callback/route.ts` (`exchangeCodeForSession`), `src/proxy.ts` untuk refresh sesi
   - Selesai bila: setelah memilih akun, cookie sesi terpasang dan diarahkan ke `/`
-- [ ] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`
+- [x] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`
   - Kerjakan: cek `ALLOWED_EMAILS` di callback dan di `requireUser()`; pesan galat di `/masuk?galat=akses`; unit test fungsi `isAllowedEmail`
   - Selesai bila: akun Google lain ditolak dan sesinya dihapus
-- [ ] **1.4** `feat(auth): lindungi route aplikasi`
+- [x] **1.4** `feat(auth): lindungi route aplikasi`
   - Kerjakan: `proxy.ts` mengarahkan pengguna tanpa sesi ke `/masuk`; matcher mengecualikan aset, `/auth/callback`, `/api/health`
   - Selesai bila: membuka `/kalender` tanpa login diarahkan ke `/masuk`
-- [ ] **1.5** `feat(auth): keluar dari akun (AUTH-8)`
+- [x] **1.5** `feat(auth): keluar dari akun (AUTH-8)`
   - Kerjakan: Server Action `signOut` + tombol sementara di halaman pengaturan
   - Selesai bila: setelah keluar, semua route kembali ke `/masuk`
-- [ ] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
+- [x] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
   - Kerjakan: provider email hanya di lokal, akun `e2e@feelette.test` di `seed.sql`, helper login Playwright
   - Selesai bila: E2E bisa login tanpa Google di lingkungan lokal
+  - Catatan: dikerjakan sebelum 1.4 (keputusan pemilik, 2026-12-22) karena test navigasi butuh login setelah route dilindungi. Dengan cloud `feelette-dev`, akun e2e dibuat manual di dashboard (bukan `seed.sql`) dan password-nya di `E2E_PASSWORD`
 
 **Fase selesai bila:** login Google berjalan, email lain ditolak, route terlindungi. **Setelah merge:** login sekali dengan akun pemilik, lalu matikan pendaftaran pengguna baru di Supabase.
 

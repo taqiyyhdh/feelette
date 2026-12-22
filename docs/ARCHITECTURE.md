@@ -36,7 +36,7 @@ feelette/
 │  ├─ config.jsonc             # dibuat Supabase CLI v3 (`npx supabase init`)
 │  ├─ migrations/              # <timestamp>_init.sql, <timestamp>_pin.sql, <timestamp>_views.sql, ...
 │  ├─ tests/                   # pgTAP: rls.test.sql, pin.test.sql
-│  └─ seed.sql                 # data lokal + akun e2e (hanya lokal)
+│  └─ seed.sql                 # data lokal + akun e2e (hanya Supabase lokal; di feelette-dev akun e2e dibuat di dashboard)
 ├─ public/
 │  ├─ icons/                   # ikon PWA
 │  └─ manifest.webmanifest
@@ -69,7 +69,7 @@ feelette/
 │  │  ├─ error.tsx
 │  │  └─ not-found.tsx
 │  ├─ features/
-│  │  ├─ auth/                 # tombol Google, allowlist, signOut
+│  │  ├─ auth/                 # tombol Google, signOut
 │  │  ├─ entries/              # actions.ts, queries.ts, schema.ts, components/
 │  │  ├─ editor/               # TipTap + mark handwriting + autosave
 │  │  ├─ mood/                 # constants.ts (MOODS, MOOD_GROUP), MoodGrid, MoodSheet, Motif
@@ -82,10 +82,11 @@ feelette/
 │  ├─ components/ui/           # Button, IconButton, Sheet, Dialog, Toggle, Stitch, Chip, BottomNav, StatusCard
 │  ├─ lib/
 │  │  ├─ supabase/
-│  │  │  ├─ server.ts          # createServerClient (cookies)
+│  │  │  ├─ server.ts          # createServerClient (cookies) + createProxyClient untuk proxy.ts
 │  │  │  ├─ client.ts          # createBrowserClient
 │  │  │  ├─ admin.ts           # klien secret key — HANYA untuk cron/skrip
 │  │  │  └─ types.ts           # hasil generate
+│  │  ├─ allowlist.ts          # isAllowedEmail (dipakai callback dan session.ts)
 │  │  ├─ session.ts            # requireUser(), requireUnlockedUser()
 │  │  ├─ unlock-cookie.ts      # sign/verify fl_unlock (Web Crypto HMAC)
 │  │  ├─ date.ts               # todayWIB, toDateKeyWIB, monthRange
@@ -185,6 +186,7 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 | `ALLOWED_EMAILS` | server | ya | daftar email dipisah koma, mis. `kamu@gmail.com` (disimpan huruf kecil) |
 | `PIN_COOKIE_SECRET` | server | ya | minimal 32 karakter acak, untuk tanda tangan `fl_unlock` |
 | `CRON_SECRET` | server | tidak (fase 7) | melindungi `/api/cron/*` |
+| `E2E_PASSWORD` | proses Playwright | hanya dev & CI | password akun fiktif `e2e@feelette.test`; tidak dibaca aplikasi, jangan diisi di produksi |
 | `DEMO_ENABLED` | server | tidak, bawaan `false` | (fase 7) `true` untuk menampilkan tombol "coba demo"; dibaca di server saat merender `/masuk` |
 
 `src/lib/env.ts` memvalidasi semuanya lewat `next.config.ts`: `npm run dev`, build, dan typecheck (`next typegen` memuat config) gagal jika variabel wajib kurang. Pesan galat hanya menyebut nama variabel, tidak pernah nilainya.

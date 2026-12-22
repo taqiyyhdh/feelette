@@ -3,10 +3,10 @@ import { cx } from "@/lib/cx";
 import { MOOD_MOTIF, type Mood, type MotifName } from "../constants";
 
 // kelas isian: warna pucat, titik mood, dan warna garis (untuk bentuk padat kecil)
-type Paint = { fill: string; dot: string; solid: string };
+export type MotifPaint = { fill: string; dot: string; solid: string };
 
 // bentuk dari docs/design/terang/panduan-tema.html (viewBox 24×24)
-const SHAPES: Record<MotifName, (p: Paint) => ReactNode> = {
+const SHAPES: Record<MotifName, (p: MotifPaint) => ReactNode> = {
   sparkle: (p) => (
     <>
       <path
@@ -55,6 +55,36 @@ const SHAPES: Record<MotifName, (p: Paint) => ReactNode> = {
   ),
 };
 
+type MotifGlyphProps = {
+  name: MotifName;
+  size: number;
+  paint: MotifPaint;
+  // wajib memuat kelas stroke-*
+  className: string;
+  mood?: Mood;
+};
+
+// bentuk motif dengan warna bebas; dipakai juga logo di layar masuk
+export function MotifGlyph({ name, size, paint, className, mood }: MotifGlyphProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      data-mood={mood}
+      data-motif={name}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cx("shrink-0", className)}
+    >
+      {SHAPES[name](paint)}
+    </svg>
+  );
+}
+
 type MotifProps = {
   mood: Mood;
   size?: number;
@@ -64,25 +94,17 @@ type MotifProps = {
 };
 
 export function Motif({ mood, size = 40, onPastel = false, className }: MotifProps) {
-  const paint: Paint = onPastel
+  const paint: MotifPaint = onPastel
     ? { fill: "fill-mood-tint", dot: "fill-mood-dot", solid: "fill-mood-deep" }
     : { fill: "fill-mood-motif-fill", dot: "fill-mood-dot", solid: "fill-mood-accent" };
 
   return (
-    <svg
-      aria-hidden="true"
-      data-mood={mood}
-      data-motif={MOOD_MOTIF[mood]}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cx(onPastel ? "stroke-mood-deep" : "stroke-mood-accent", "shrink-0", className)}
-    >
-      {SHAPES[MOOD_MOTIF[mood]](paint)}
-    </svg>
+    <MotifGlyph
+      name={MOOD_MOTIF[mood]}
+      mood={mood}
+      size={size}
+      paint={paint}
+      className={cx(onPastel ? "stroke-mood-deep" : "stroke-mood-accent", className)}
+    />
   );
 }

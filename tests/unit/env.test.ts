@@ -43,6 +43,7 @@ describe("parseServerEnv", () => {
       PIN_COOKIE_SECRET: SERVER.PIN_COOKIE_SECRET,
       SUPABASE_SECRET_KEY: undefined,
       CRON_SECRET: undefined,
+      E2E_PASSWORD: undefined,
       DEMO_ENABLED: false,
     });
   });

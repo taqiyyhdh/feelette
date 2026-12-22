@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+
+// proses test butuh env yang sama dengan dev server (helper login e2e); di CI env dari secret
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const baseURL = "http://localhost:3000";
 
