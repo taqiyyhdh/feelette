@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPinSchema, isWeakPin, pinSchema } from "@/features/pin/schema";
+import { changePinSchema, createPinSchema, isWeakPin, pinSchema } from "@/features/pin/schema";
 
 describe("isWeakPin", () => {
   it.each(["0000", "1111", "5555", "9999", "1234"])("menolak %s", (pin) => {
@@ -32,5 +32,22 @@ describe("createPinSchema", () => {
 
   it("menolak PIN lemah walau diulang sama", () => {
     expect(createPinSchema.safeParse({ pin: "1234", confirm: "1234" }).success).toBe(false);
+  });
+});
+
+describe("changePinSchema", () => {
+  const valid = { oldPin: "2580", newPin: "4826", confirm: "4826" };
+
+  it("menerima PIN baru kuat yang diulang sama", () => {
+    expect(changePinSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it.each([
+    ["ulangan berbeda", { ...valid, confirm: "4827" }],
+    ["PIN baru lemah", { ...valid, newPin: "0000", confirm: "0000" }],
+    ["PIN baru sama dengan PIN lama", { ...valid, newPin: "2580", confirm: "2580" }],
+    ["PIN lama bukan 4 angka", { ...valid, oldPin: "258" }],
+  ])("menolak %s", (_, input) => {
+    expect(changePinSchema.safeParse(input).success).toBe(false);
   });
 });

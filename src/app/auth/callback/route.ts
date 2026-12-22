@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAllowedEmail } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
+import { takeForgotPin } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 // tujuan ditentukan server (bukan dari query) supaya tidak bisa dipakai untuk open redirect
@@ -13,6 +14,11 @@ export async function GET(request: NextRequest) {
 
     if (!error) {
       if (isAllowedEmail(data.user.email, getServerEnv().ALLOWED_EMAILS)) {
+        // lupa PIN (AUTH-6): baru sekarang PIN lama dihapus, setelah masuk ulang dengan Google
+        if (await takeForgotPin()) {
+          await supabase.rpc("reset_pin");
+          return NextResponse.redirect(new URL("/pin/buat", request.url));
+        }
         // belum punya PIN → buat dulu (AUTH-3); selain itu buka dengan PIN (AUTH-4).
         // bila pengecekan gagal (null), /kunci sendiri mengarahkan ke /pin/buat bila perlu
         const { data: hasPin } = await supabase.rpc("has_pin");

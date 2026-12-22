@@ -9,8 +9,10 @@ const MOON_PAINT: MotifPaint = { ...LOGO_PAINT, fill: "fill-logo-moon" };
 
 export default async function SignInPage({ searchParams }: PageProps<"/masuk">) {
   // hanya kode galat yang dikenal; isi query tidak pernah ditampilkan
-  const { galat } = await searchParams;
+  const { galat, lupa } = await searchParams;
   const deniedAccess = galat === "akses";
+  // datang dari "lupa PIN?" (AUTH-6)
+  const forgotPin = lupa === "1";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-7">
@@ -29,6 +31,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
       </div>
 
       <div className="mt-14 flex flex-col gap-3.5">
+        {forgotPin && (
+          <p role="status" className="text-center text-sm font-semibold text-body">
+            masuk lagi dengan Google, lalu buat PIN baru.
+          </p>
+        )}
         <GoogleSignInButton />
         {deniedAccess && (
           <p role="alert" className="text-center text-sm text-danger">

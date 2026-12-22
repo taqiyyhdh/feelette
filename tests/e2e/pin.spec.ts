@@ -1,6 +1,6 @@
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { signIn, unlock } from "./helpers/auth";
-import { E2E_PIN, typePin } from "./helpers/pin";
+import { E2E_NEW_PIN, E2E_PIN, typePin } from "./helpers/pin";
 
 // Semua test di sini mengubah PIN akun e2e yang sama, jadi dijalankan berurutan.
 // Test di file lain tidak bergantung pada status PIN akun ini.
@@ -233,4 +233,107 @@ test("Server Action saat cookie sudah kedaluwarsa di server berakhir di /kunci",
 
   await expect(page).toHaveURL("/kunci?next=%2Fkalender");
   expect(await hasUnlockCookie(context)).toBe(false);
+});
+
+const currentStep = (page: Page) =>
+  page.getByRole("list", { name: "langkah" }).locator('[aria-current="step"]');
+
+test("ganti PIN: PIN lama, PIN baru, ulangi (AUTH-7)", async ({ page, context, baseURL }) => {
+  const { supabase } = await signIn(context, baseURL);
+  await supabase.rpc("reset_pin");
+  await supabase.rpc("set_pin", { pin: E2E_PIN });
+
+  await page.goto("/pengaturan");
+  await page.getByRole("link", { name: "ganti PIN" }).click();
+  await expect(page).toHaveURL("/pengaturan/ganti-pin");
+  await expect(page.getByRole("heading", { level: 1, name: "ganti PIN" })).toBeVisible();
+  await expect(currentStep(page)).toHaveText("PIN lama");
+
+  await typePin(page, "0852");
+  await expect(page.getByText("PIN lama salah. coba lagi, ya.")).toBeVisible();
+  await expect(currentStep(page)).toHaveText("PIN lama");
+
+  await typePin(page, E2E_PIN);
+  await expect(currentStep(page)).toHaveText("PIN baru");
+  await expect(page.getByText("PIN lama (selesai)")).toBeAttached();
+
+  await typePin(page, E2E_PIN);
+  await expect(page.getByText("PIN baru harus beda dari PIN lama, ya.")).toBeVisible();
+  await typePin(page, "1111");
+  await expect(page.getByText("PIN ini terlalu mudah ditebak. coba yang lain, ya.")).toBeVisible();
+
+  await typePin(page, E2E_NEW_PIN);
+  await expect(currentStep(page)).toHaveText("ulangi");
+  await typePin(page, "4827");
+  await expect(page.getByText("PIN baru belum sama. ulangi, ya.")).toBeVisible();
+  await expect(currentStep(page)).toHaveText("PIN baru");
+
+  await typePin(page, E2E_NEW_PIN);
+  await typePin(page, E2E_NEW_PIN);
+  await expect(page).toHaveURL("/pengaturan?pin=diganti");
+  await expect(page.getByText("PIN sudah diganti.")).toBeVisible();
+
+  // kunci lalu buka: PIN lama ditolak, PIN baru diterima
+  await context.clearCookies({ name: "fl_unlock" });
+  await page.goto("/arsip");
+  await expect(page).toHaveURL("/kunci?next=%2Farsip");
+  await typePin(page, E2E_PIN);
+  await expect(page.getByText("PIN salah. coba lagi, ya.")).toBeVisible();
+  await typePin(page, E2E_NEW_PIN);
+  await expect(page).toHaveURL("/arsip");
+});
+
+test("ganti PIN bisa dibatalkan", async ({ page, context, baseURL }) => {
+  await signIn(context, baseURL);
+  await page.goto("/pengaturan/ganti-pin");
+  await page.getByRole("link", { name: "batal" }).click();
+  await expect(page).toHaveURL("/pengaturan");
+
+  await page.goto("/pengaturan/ganti-pin");
+  await page.getByRole("link", { name: "kembali ke pengaturan" }).click();
+  await expect(page).toHaveURL("/pengaturan");
+});
+
+test("lupa PIN: keluar dan diminta masuk lagi dengan Google (AUTH-6)", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const { supabase } = await signIn(context, baseURL, { unlocked: false });
+  await supabase.rpc("reset_pin");
+  await supabase.rpc("set_pin", { pin: E2E_PIN });
+
+  await page.goto("/kunci");
+  await page.getByRole("button", { name: "lupa PIN?" }).click();
+  await expect(page).toHaveURL("/masuk?lupa=1");
+  await expect(page.getByText("masuk lagi dengan Google, lalu buat PIN baru.")).toBeVisible();
+
+  const cookies = await context.cookies();
+  expect(cookies.some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(false);
+  // penanda lupa PIN menunggu login Google; PIN lama belum dihapus sebelum itu
+  expect(cookies.find(({ name }) => name === "fl_lupa_pin")?.httpOnly).toBe(true);
+  const { data: hasPin } = await supabase.rpc("has_pin");
+  expect(hasPin).toBe(true);
+});
+
+test("alur fase 2: buat PIN, terkunci, lalu dibuka dengan PIN", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const { supabase } = await signIn(context, baseURL, { unlocked: false });
+  await supabase.rpc("reset_pin");
+
+  await page.goto("/");
+  await expect(page).toHaveURL("/pin/buat");
+  await typePin(page, E2E_PIN);
+  await typePin(page, E2E_PIN);
+  // PIN baru langsung membuka diary
+  await expect(page).toHaveURL("/");
+
+  await context.clearCookies({ name: "fl_unlock" });
+  await page.goto("/kalender");
+  await expect(page).toHaveURL("/kunci?next=%2Fkalender");
+  await typePin(page, E2E_PIN);
+  await expect(page).toHaveURL("/kalender");
 });

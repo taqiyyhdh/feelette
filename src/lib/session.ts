@@ -73,3 +73,26 @@ export async function setUnlockCookie(supabase: SupabaseClient, uid: string) {
 export async function clearUnlockCookie() {
   (await cookies()).delete(UNLOCK_COOKIE);
 }
+
+// AUTH-6: penanda "lupa PIN" yang bertahan melewati login Google. Dibaca sekali di
+// /auth/callback; PIN lama baru dihapus setelah pengguna benar-benar masuk ulang
+const FORGOT_PIN_COOKIE = "fl_lupa_pin";
+
+export async function markForgotPin() {
+  (await cookies()).set(FORGOT_PIN_COOKIE, "1", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    // lax: ikut terkirim saat Google/Supabase mengarahkan balik ke /auth/callback
+    sameSite: "lax",
+    path: "/",
+    maxAge: 600,
+  });
+}
+
+// true sekali saja: penanda langsung dihapus
+export async function takeForgotPin(): Promise<boolean> {
+  const store = await cookies();
+  if (store.get(FORGOT_PIN_COOKIE)?.value !== "1") return false;
+  store.delete(FORGOT_PIN_COOKIE);
+  return true;
+}

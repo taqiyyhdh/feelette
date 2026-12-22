@@ -5,6 +5,7 @@ import { MotifGlyph, type MotifPaint } from "@/features/mood/components/Motif";
 import { unlockWithPin } from "../actions";
 import { useCountdown } from "../hooks/useCountdown";
 import { usePinInput } from "../hooks/usePinInput";
+import { ForgotPinButton } from "./ForgotPinButton";
 import { LockoutMessage } from "./LockoutMessage";
 import { PinEntry } from "./PinEntry";
 import { PinScreen } from "./PinScreen";
@@ -20,7 +21,7 @@ const ERRORS = {
   failed: "PIN belum bisa diperiksa. coba lagi sebentar, ya.",
 };
 
-// AUTH-4, AUTH-5. next sudah disaring server (safeNextPath) dan disaring lagi di action
+// AUTH-4, AUTH-5, AUTH-6. next sudah disaring server (safeNextPath) dan disaring lagi di action
 export function UnlockForm({ next }: { next: string }) {
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
@@ -48,6 +49,7 @@ export function UnlockForm({ next }: { next: string }) {
       top={<MotifGlyph name="crescent" size={70} paint={MOON_PAINT} className="stroke-logo-line" />}
       title="feelette terkunci"
       subtitle="masukkan PIN untuk membuka diary"
+      footer={<ForgotPinButton />}
     >
       <PinEntry
         value={pin.value}

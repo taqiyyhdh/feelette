@@ -124,7 +124,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`
   - Kerjakan: tampilkan sisa waktu dari `retry_after`, keypad dinonaktifkan selama jeda
   - Selesai bila: salah 5× menampilkan hitung mundur 60 detik
-- [ ] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`
+- [x] **2.6** `feat(pin): kunci otomatis saat tidak aktif (AUTH-4)`
   - Kerjakan: sliding expiry di `proxy.ts`, hook `useAutoLock` (visibilitychange + timer)
   - Selesai bila: aplikasi di latar belakang > 1 menit → kembali ke `/kunci`
 - [ ] **2.7** `feat(pin): ganti pin dan lupa pin (AUTH-6, AUTH-7)`

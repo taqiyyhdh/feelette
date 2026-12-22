@@ -189,8 +189,12 @@ $$;
 | `createTag` | `{ name }` | `{ id, name }` (idempoten per nama) |
 | `setEntryTags` | `{ id, tagIds[] }` | `{ tagIds }` |
 | `createPin` | `{ pin, confirm }` | `rpc('set_pin')` + set cookie `fl_unlock` |
-| `unlockWithPin` | `{ pin }` | `rpc('verify_pin')` → set cookie, atau `{ error, retryAfter }` |
-| `changePin` | `{ oldPin, newPin, confirm }` | `rpc('change_pin')` |
+| `unlockWithPin` | `{ pin, next }` | `rpc('verify_pin')` → set cookie + redirect `next`, atau `{ error, retryAfter }` |
+| `checkPin` | `{ pin }` | langkah 1 ganti PIN: `rpc('verify_pin')` tanpa cookie |
+| `changePin` | `{ oldPin, newPin, confirm }` | `rpc('change_pin')` → `/pengaturan?pin=diganti` |
+| `keepUnlocked` | — | perpanjang `fl_unlock` selama pengguna aktif (`useAutoLock`) |
+| `lockDiary` | `next` | hapus `fl_unlock` → `/kunci?next=` (kunci otomatis) |
+| `forgotPin` | — | keluar + hapus `fl_unlock` + pasang penanda `fl_lupa_pin` (10 menit) → `/masuk?lupa=1` |
 | `updateSettings` | sebagian field `profiles` | `{ ok }` + set cookie `fl_theme` |
 | `signOut` | — | `supabase.auth.signOut()` + hapus cookie `fl_unlock` |
 
@@ -218,7 +222,7 @@ Pola setiap action:
 
 | Route | Fungsi |
 | --- | --- |
-| `/auth/callback` | tukar `code` → sesi, cek daftar izin email, arahkan ke `/pin/buat` atau `/kunci` |
+| `/auth/callback` | tukar `code` → sesi, cek daftar izin email, `reset_pin` bila ada penanda `fl_lupa_pin`, arahkan ke `/pin/buat` atau `/kunci` |
 | `/api/health` | `{ ok: true }` tanpa data pengguna |
 | `/api/export` (S) | unduh JSON semua entri milik pengguna |
 | `/api/cron/cleanup-demo` (fase 7) | hapus akun tamu > 3 hari; dilindungi `CRON_SECRET` |
@@ -270,7 +274,7 @@ Request ─► proxy.ts
 - Redirect dari proxy untuk Server Action (POST + header `next-action`) dikirim sebagai header `x-action-redirect`, bukan redirect HTTP: klien Next tidak bisa memakai redirect HTTP untuk action. Action-nya tidak dijalankan, lalu klien pindah halaman penuh ke tujuan. Perilaku ini dijaga test E2E di `tests/e2e/pin.spec.ts`, jadi periksa lagi saat memperbarui Next.
 - Hook klien `useAutoLock` (dipasang di layout `(app)`) menghitung waktu tidak aktif. Sentuhan, ketikan, dan guliran dihitung aktif. Waktu di latar belakang dihitung tidak aktif dan diperiksa lagi saat tab terlihat (`visibilitychange`, `pageshow`). Selama aktif, action `keepUnlocked` memperpanjang cookie paling sering tiap setengah batas, supaya membaca lama tanpa pindah halaman tidak terkunci. Jika batas terlewati, action `lockDiary` menghapus cookie lalu mengarahkan ke `/kunci?next=<url>`.
 - `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`. Layar kunci dan ganti PIN menampilkan hitung mundur dari `retry_after` dan menonaktifkan keypad. Status jeda baru diketahui setelah mencoba: setelah muat ulang, keypad aktif lagi, dan percobaan berikutnya langsung mengembalikan sisa jeda tanpa dihitung.
-- **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
+- **Lupa PIN:** `forgotPin` (keluar + cookie penanda `fl_lupa_pin`, `httpOnly`, 10 menit) → login Google lagi → `/auth/callback` membaca dan menghapus penanda → `rpc('reset_pin')` → `/pin/buat`. Penanda dipakai, bukan `?lupa=1` di `redirectTo`, supaya daftar *Redirect URLs* Supabase tetap cukup berisi `/auth/callback` tanpa query. PIN lama baru dihapus setelah login Google berhasil.
 
 ### 4.3 Menulis dengan simpan otomatis
 
