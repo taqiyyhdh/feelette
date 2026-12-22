@@ -124,6 +124,7 @@ Catatan:
 ```sql
 alter table profiles   enable row level security;
 alter table user_pins  enable row level security;   -- tanpa policy = tidak bisa diakses klien
+revoke all on table user_pins from anon, authenticated;  -- klien ditolak (42501), bukan hasil kosong
 alter table entries    enable row level security;
 alter table tags       enable row level security;
 alter table entry_tags enable row level security;
@@ -149,15 +150,15 @@ create policy "own entry_tags" on entry_tags
 
 | Fungsi | Jenis | Kegunaan |
 | --- | --- | --- |
-| `set_pin(pin text)` | `security definer` | Membuat/mengganti hash PIN (`crypt(pin, gen_salt('bf', 10))`) milik `auth.uid()` |
-| `verify_pin(pin text)` | `security definer` | Mengembalikan `{ ok, retry_after }` dan mengelola `failed_count` / `locked_until` |
-| `change_pin(old_pin text, new_pin text)` | `security definer` | Memverifikasi PIN lama, lalu `set_pin` |
+| `set_pin(pin text)` | `security definer` | Membuat hash PIN (`crypt(pin, gen_salt('bf', 10))`) milik `auth.uid()`. Hanya membuat: jika PIN sudah ada, galat `23505`. Mengganti PIN lewat `change_pin` atau `reset_pin` |
+| `verify_pin(pin text)` | `security definer` | Mengembalikan satu baris `(ok, retry_after)` dan mengelola `failed_count` / `locked_until`. `retry_after` = sisa jeda dalam detik, `null` bila tidak dijeda |
+| `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
 | `calendar_month(month date)` | `security invoker` | `date_key, mood` entri terakhir per hari |
 | `monthly_recap(month date)` | `security invoker` | jumlah per mood, grup, 3 tag teratas, daftar `date_key` untuk streak |
 
-Semua fungsi `security definer` memakai `set search_path = public, extensions` dan hanya bekerja pada baris `auth.uid()`. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
+Semua fungsi `security definer` memakai `set search_path = ''` dengan nama lengkap (`public.user_pins`, `extensions.crypt`) dan hanya bekerja pada baris `auth.uid()`. Fungsi PIN hanya bisa dipanggil peran `authenticated`. `set_pin` dan `change_pin` juga menolak PIN lemah (§5) dengan galat `22023`, jadi aturan ini berlaku walau RPC dipanggil langsung. Fungsi `security invoker` tunduk pada RLS seperti query biasa.
 
 Contoh `calendar_month`:
 
@@ -265,7 +266,7 @@ Request ─► proxy.ts
 - Di route publik, akun yang ditolak tetap dikeluarkan, tetapi tidak dialihkan, supaya tidak terjadi putaran redirect. Redirect dari proxy selalu membawa cookie dan header anti-cache dari respons proxy, supaya cookie sesi basi ikut terhapus di browser.
 - Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
 - Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
-- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`. Benar → reset `failed_count`.
+- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
 
 ### 4.3 Menulis dengan simpan otomatis
