@@ -64,8 +64,10 @@ export default async function RecapPage({ searchParams }: PageProps<"/rekap">) {
           </EmptyState>
         ) : (
           <>
-            <section className={cx(card, "gap-1")}>
-              <h2 className="pb-1 font-hand text-[21px]">mood bulan ini</h2>
+            <section aria-labelledby="rekap-mood" className={cx(card, "gap-1")}>
+              <h2 id="rekap-mood" className="pb-1 font-hand text-[21px]">
+                mood bulan ini
+              </h2>
               <ul className="flex flex-col gap-1">
                 {MOODS.map((mood) => {
                   const count = recap.moodCounts[mood];
@@ -88,8 +90,10 @@ export default async function RecapPage({ searchParams }: PageProps<"/rekap">) {
               </ul>
             </section>
 
-            <section className={cx(card, "gap-2.5")}>
-              <h2 className="font-hand text-[21px]">tag paling sering</h2>
+            <section aria-labelledby="rekap-tag" className={cx(card, "gap-2.5")}>
+              <h2 id="rekap-tag" className="font-hand text-[21px]">
+                tag paling sering
+              </h2>
               {recap.topTags.length > 0 ? (
                 <ul className="flex flex-wrap gap-2">
                   {recap.topTags.map((tag, index) => (

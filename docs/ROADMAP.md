@@ -186,7 +186,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **4.4** `feat(memories): hari ini setahun lalu (VIEW-4)`
   - Kerjakan: `/setahun-lalu`, kartu bertema mood, tampilan kosong yang hangat
   - Selesai bila: entri 16 Des tahun-tahun sebelumnya muncul pada 16 Des
-- [ ] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
+- [x] **4.5** `feat(archive): arsip dengan pencarian dan filter (VIEW-5)`
   - Kerjakan: `/arsip` (kelompok per bulan, paginasi kursor 20), pencarian `textSearch` + filter mood/tag lewat query string
   - Selesai bila: mencari satu kata dari isi entri menemukan entri tersebut
 - [ ] **4.6** `test(e2e): kalender rekap dan arsip`
