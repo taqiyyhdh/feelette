@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createPin, type PinActionError } from "../actions";
+import { createPin } from "../actions";
 import { usePinInput } from "../hooks/usePinInput";
 import { isWeakPin } from "../schema";
 import { PinEntry } from "./PinEntry";
@@ -10,7 +10,7 @@ import { Steps } from "./Steps";
 
 const STEPS = ["1. masukkan", "2. ulangi"];
 
-const ERRORS: Record<PinActionError | "mismatch", string> = {
+const ERRORS = {
   weak: "PIN ini terlalu mudah ditebak. coba yang lain, ya.",
   mismatch: "PIN-nya belum sama. ulangi dari awal, ya.",
   failed: "PIN belum tersimpan. coba lagi sebentar, ya.",
@@ -42,7 +42,7 @@ export function CreatePinForm() {
     startTransition(async () => {
       // berhasil = redirect ke beranda; hasil hanya kembali saat gagal
       const result = await createPin({ pin: first, confirm: value });
-      if (result?.error) restart(result.error);
+      if (result?.error) restart(result.error === "weak" ? "weak" : "failed");
     });
   }
 

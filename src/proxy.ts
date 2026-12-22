@@ -2,8 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isAllowedEmail } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createProxyClient } from "@/lib/supabase/server";
+import { readUnlock, UNLOCK_COOKIE } from "@/lib/unlock-cookie";
 
-// rute tanpa sesi; rute lain (termasuk /pin/buat dan /kunci di fase 2) wajib sesi
+// rute tanpa sesi; rute lain wajib sesi
 function isPublicPath(pathname: string): boolean {
   if (pathname === "/masuk") return true;
   // halaman uji komponen; di produksi halaman ini sudah 404
@@ -11,6 +12,9 @@ function isPublicPath(pathname: string): boolean {
     process.env.NODE_ENV !== "production" && (pathname === "/dev" || pathname.startsWith("/dev/"))
   );
 }
+
+// wajib sesi, tapi tidak wajib PIN: di sinilah PIN dibuat dan dimasukkan
+const PIN_PATHS = ["/kunci", "/pin/buat"];
 
 // redirect ikut membawa cookie (mis. sesi basi yang dihapus) dan header anti-cache
 function redirectTo(path: string, request: NextRequest, from: NextResponse): NextResponse {
@@ -38,7 +42,19 @@ export async function proxy(request: NextRequest) {
   }
 
   // tanpa sesi, termasuk verifikasi yang gagal karena jaringan: fail-closed ke layar masuk
-  if (!claims && !isPublic) return redirectTo("/masuk", request, response());
+  if (!claims) return isPublic ? response() : redirectTo("/masuk", request, response());
+  if (isPublic || PIN_PATHS.includes(request.nextUrl.pathname)) return response();
+
+  // lapis PIN (AUTH-4): cookie fl_unlock harus sah, milik akun ini, dan belum kedaluwarsa
+  const unlock = await readUnlock(
+    request.cookies.get(UNLOCK_COOKIE)?.value,
+    getServerEnv().PIN_COOKIE_SECRET,
+    claims.sub,
+  );
+  if (!unlock) {
+    const next = request.nextUrl.pathname + request.nextUrl.search;
+    return redirectTo(`/kunci?next=${encodeURIComponent(next)}`, request, response());
+  }
 
   return response();
 }

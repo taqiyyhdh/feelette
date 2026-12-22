@@ -236,7 +236,7 @@ Pola setiap action:
                ├─ exchangeCodeForSession(code)
                ├─ email ∉ ALLOWED_EMAILS ─► signOut() ─► /masuk?galat=akses
                ├─ has_pin() = false ─► /pin/buat
-               └─ ─► /kunci?next=/
+               └─ ─► /kunci
 ```
 
 Dua lapis pembatasan:
@@ -249,7 +249,7 @@ Dua lapis pembatasan:
 Ada dua lapis sesi:
 
 1. **Sesi Supabase**: cookie dari `@supabase/ssr`, diperbarui otomatis di `proxy.ts`.
-2. **Status PIN terbuka**: cookie `fl_unlock` berisi `{ uid, exp }`, ditandatangani HMAC-SHA256 dengan `PIN_COOKIE_SECRET`, `httpOnly`, `secure`, `sameSite=lax`.
+2. **Status PIN terbuka**: cookie `fl_unlock` berisi `{ uid, exp, ttl }`, ditandatangani HMAC-SHA256 dengan `PIN_COOKIE_SECRET` (`src/lib/unlock-cookie.ts`), `httpOnly`, `sameSite=lax`, `secure` di produksi (dev memakai http). `ttl` = `auto_lock_minutes` × 60 detik, dibaca dari `profiles` saat PIN benar. Karena ikut ditandatangani, proxy bisa memperpanjang cookie tanpa query ke database.
 
 ```
 Request ─► proxy.ts
@@ -265,6 +265,8 @@ Request ─► proxy.ts
 - Matcher `proxy.ts` mengecualikan `/_next/*`, aset statis, `/api/health`, dan `/auth/callback`.
 - Di route publik, akun yang ditolak tetap dikeluarkan, tetapi tidak dialihkan, supaya tidak terjadi putaran redirect. Redirect dari proxy selalu membawa cookie dan header anti-cache dari respons proxy, supaya cookie sesi basi ikut terhapus di browser.
 - Bila verifikasi sesi gagal (termasuk karena jaringan), proxy memperlakukannya sebagai tanpa sesi (fail-closed).
+- Parameter `next` disaring `safeNextPath` (`src/lib/safe-path.ts`) di halaman `/kunci` dan di `unlockWithPin`: hanya path di aplikasi ini, bukan `/kunci`, `/pin/buat`, atau `/masuk`. Selain itu, tujuan kembali ke `/`.
+- `/kunci` mengarahkan ke `/pin/buat` bila `has_pin()` false. Proxy tidak memanggil `has_pin()`, jadi setiap request tidak perlu query ke database.
 - Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
 - `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
@@ -347,6 +349,7 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--google-badge` / `--google-badge-text` (lencana "G") | `#FFFFFF` / `#2A1F24` | `#FFFFFF` / `#2A1F24` |
 | `--pin-dot` / `--pin-dot-empty` (titik PIN terisi / kosong) | `#EF6F9A` / `#D9789E` | `#F5B9CF` / `#8F8BB8` |
 | `--key-line` (garis tombol angka PIN) | `#2A1F24` | `#4A4E86` |
+| `--lock-moon` (isian bulan sabit layar kunci; garisnya `--logo-line`) | `#DCE8F5` | `#2C2F55` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 
@@ -415,7 +418,7 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 - **RLS di semua tabel** adalah lapis utama. Setiap migrasi baru wajib menyertakan policy.
 - Kunci `SUPABASE_SECRET_KEY` hanya ada di env server Vercel, untuk cron pembersihan demo dan skrip seed. Kunci ini tidak pernah diimpor oleh kode yang bisa sampai ke klien.
 - PIN di-hash di Postgres (`pgcrypto` bcrypt). Tabel `user_pins` tidak punya policy, sehingga tidak bisa dibaca dari klien.
-- Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure`, `sameSite=lax`.
+- Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure` (di produksi), `sameSite=lax`.
 - Tidak ada isi entri di log, URL, atau analytics. Query pencarian juga tidak dicatat.
 - Header keamanan lewat `next.config`: `Content-Security-Policy`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
 - Backup: Supabase Free tidak menyediakan Point-in-Time Recovery. Ekspor JSON (SET-4) ditambah `supabase db dump` mingguan ke penyimpanan pribadi.

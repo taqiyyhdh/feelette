@@ -34,6 +34,7 @@
   --color-pin-dot: var(--pin-dot);
   --color-pin-dot-empty: var(--pin-dot-empty);
   --color-key-line: var(--key-line);
+  --color-lock-moon: var(--lock-moon);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);

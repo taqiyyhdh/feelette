@@ -13,9 +13,12 @@ export async function GET(request: NextRequest) {
 
     if (!error) {
       if (isAllowedEmail(data.user.email, getServerEnv().ALLOWED_EMAILS)) {
-        // belum punya PIN (AUTH-3); bila pengecekan gagal (null), ke beranda saja
+        // belum punya PIN → buat dulu (AUTH-3); selain itu buka dengan PIN (AUTH-4).
+        // bila pengecekan gagal (null), /kunci sendiri mengarahkan ke /pin/buat bila perlu
         const { data: hasPin } = await supabase.rpc("has_pin");
-        return NextResponse.redirect(new URL(hasPin === false ? "/pin/buat" : "/", request.url));
+        return NextResponse.redirect(
+          new URL(hasPin === false ? "/pin/buat" : "/kunci", request.url),
+        );
       }
       // akun Google lain (AUTH-2): scope local menghapus cookie sesi sebelum request
       // pencabutan token, jadi sesi tetap hilang walau jaringan gagal
