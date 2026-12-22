@@ -29,11 +29,12 @@ test.beforeEach(async ({ context, baseURL }) => {
   await signIn(context, baseURL);
 });
 
-// tema belum bisa dipilih lewat pengaturan (langkah 5.2): dipasang setelah halaman terhidrasi
+// tema lewat cookie fl_theme, sama seperti setelah dipilih di pengaturan (MOOD-4)
 async function open(page: Page, path: string, theme: Theme = "light") {
+  const url = test.info().project.use.baseURL ?? "";
+  await page.context().addCookies([{ name: "fl_theme", value: theme, url }]);
   await page.goto(path);
   await page.waitForLoadState("networkidle");
-  await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
 }
 
 const archiveCards = (page: Page) => page.locator('main section a[href^="/entri/"]');

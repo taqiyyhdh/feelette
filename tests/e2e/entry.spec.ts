@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 import { todayWIB } from "@/lib/date";
 import { signIn } from "./helpers/auth";
 
@@ -8,10 +8,9 @@ test.describe.configure({ mode: "serial" });
 
 type Theme = "light" | "dark";
 
-// tema belum bisa dipilih lewat pengaturan (cookie fl_theme di langkah 5.2): pasang langsung,
-// hanya setelah halaman terhidrasi (atribut <html> yang berubah sebelumnya memicu galat hidrasi)
-async function setTheme(page: Page, theme: Theme) {
-  await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+// tema lewat cookie fl_theme, sama seperti setelah dipilih di pengaturan (MOOD-4)
+async function setTheme(context: BrowserContext, baseURL: string | undefined, theme: Theme) {
+  await context.addCookies([{ name: "fl_theme", value: theme, url: baseURL ?? "" }]);
 }
 
 async function cleanUp(context: BrowserContext, baseURL: string | undefined) {
@@ -44,12 +43,12 @@ for (const { theme, mood, check } of THEMES) {
     test.setTimeout(90_000);
     const supabase = await cleanUp(context, baseURL);
 
+    await setTheme(context, baseURL, theme);
+
     // pilih mood → panel → buat tag baru → pakai
     await page.goto("/");
     await page.getByRole("button", { name: new RegExp(`^${mood}`) }).click();
     const sheet = page.getByRole("dialog", { name: "pilih mood" });
-    // dipasang setelah panel terbuka: halaman sudah terhidrasi, jadi tidak ada galat hidrasi
-    await setTheme(page, theme);
     await expect(sheet.getByRole("radio", { name: mood })).toHaveAttribute("aria-checked", "true");
     await sheet.getByRole("button", { name: "+ tag baru" }).click();
     await sheet.getByRole("textbox", { name: "nama tag baru" }).fill(`e2e-${theme}`);
@@ -61,7 +60,6 @@ for (const { theme, mood, check } of THEMES) {
     await sheet.getByRole("button", { name: "pakai" }).click();
     await page.waitForURL(/\/entri\/[0-9a-f-]+\/edit$/);
     const id = page.url().split("/").at(-2) ?? "";
-    await setTheme(page, theme);
 
     // tulis: judul, tebal, Aa, daftar
     await page.getByRole("textbox", { name: "judul entri" }).fill("sore yang tenang");
@@ -94,7 +92,6 @@ for (const { theme, mood, check } of THEMES) {
     // selesai → halaman baca bertema mood
     await page.getByRole("button", { name: "selesai" }).click();
     await page.waitForURL(`**/entri/${id}`);
-    await setTheme(page, theme);
     await expect(page.getByRole("heading", { name: "sore yang tenang" })).toBeVisible();
     await expect(page.getByText(`tema ikut mood: ${mood}`)).toBeVisible();
     const article = page.locator("article");

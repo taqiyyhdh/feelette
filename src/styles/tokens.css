@@ -238,3 +238,19 @@
 [data-theme="dark"] [data-mood="berat"] {
   --m-accent: #9db3da;
 }
+
+/* ---------- ukuran huruf isi entri (SET-1, layar baca dan tulis) ---------- */
+
+:root,
+[data-font-size="medium"] {
+  --entry-text: 1rem;
+  --entry-leading: 1.75rem;
+}
+[data-font-size="small"] {
+  --entry-text: 0.9375rem;
+  --entry-leading: 1.625rem;
+}
+[data-font-size="large"] {
+  --entry-text: 1.125rem;
+  --entry-leading: 1.875rem;
+}

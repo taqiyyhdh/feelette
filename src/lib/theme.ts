@@ -27,3 +27,12 @@ export function themeCookie(mode: ThemeMode) {
     },
   };
 }
+
+// warna bilah browser/PWA (<meta name="theme-color">) = --page di tokens.css. Meta tag tidak
+// bisa membaca variabel CSS, jadi disalin di sini; tests/unit/theme.test.ts menjaga kesamaannya
+export const THEME_COLOR = { light: "#f9d5e0", dark: "#1f2140" } as const;
+
+// Tema "ikuti sistem": server tidak tahu preferensi perangkat, jadi <html> dirender tanpa
+// data-theme dan skrip ini memasangnya sebelum halaman tampil (tanpa kedipan). Perubahan
+// preferensi setelah itu diikuti komponen SystemTheme. String tetap, bukan isi pengguna.
+export const SYSTEM_THEME_SCRIPT = `(function(){var d=document.documentElement;if(d.dataset.themeMode!=="system")return;d.dataset.theme=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"})()`;

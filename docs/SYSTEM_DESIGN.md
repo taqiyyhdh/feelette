@@ -299,7 +299,10 @@ profiles.theme_mode (light | dark | system) ─► cookie fl_theme ─► <html 
 profiles.mood_theme && halaman entri         ─► <div data-mood="cemas">
 ```
 
-- `data-theme` dibaca dari cookie di server, supaya tidak ada kedipan tema saat halaman dimuat. Untuk `system`, skrip inline kecil membaca `prefers-color-scheme` sebelum render.
+- `data-theme` dibaca dari cookie di server (`src/app/layout.tsx`), supaya tidak ada kedipan tema saat halaman dimuat. Untuk `system` (juga bila cookie belum ada), `<html>` dirender tanpa `data-theme` dan skrip inline kecil (`SYSTEM_THEME_SCRIPT` di `src/lib/theme.ts`) memasangnya dari `prefers-color-scheme` sebelum render. Komponen `SystemTheme` mengikuti perubahan preferensi perangkat selama halaman terbuka.
+- Cookie `fl_theme` dipasang `updateSettings` dan disalin ulang dari `profiles.theme_mode` setiap PIN benar (`setUnlockCookie`), jadi pilihan tema terbawa ke perangkat lain.
+- `<meta name="theme-color">` mengikuti tema yang sama (`generateViewport`); nilainya `THEME_COLOR` = `--page`, dijaga unit test.
+- Ukuran huruf isi entri: `profiles.font_size` → `data-font-size` di layout `(app)` → variabel `--entry-text`/`--entry-leading` (`tokens.css`) yang dipakai `ENTRY_PROSE` di layar baca dan tulis.
 - Semua warna memakai CSS variables (§6), jadi ganti tema tidak butuh re-render JavaScript.
 
 ### 4.5 Mode demo (fase 7)

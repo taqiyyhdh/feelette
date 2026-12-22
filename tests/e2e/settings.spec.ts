@@ -93,6 +93,12 @@ test("ukuran huruf dipilih lewat panel dan bertahan (SET-1)", async ({ page }) =
 
   await page.reload();
   await expect(page.getByRole("button", { name: /ukuran huruf/ })).toContainText("besar");
+  // isi entri (ENTRY_PROSE) memakai --entry-text dari pembungkus halaman privat
+  const app = page.locator("[data-font-size]");
+  await expect(app).toHaveAttribute("data-font-size", "large");
+  expect(
+    await app.evaluate((el) => getComputedStyle(el).getPropertyValue("--entry-text").trim()),
+  ).toBe("1.125rem");
 });
 
 test("tema malam tersimpan di profil dan cookie fl_theme (SET-1, MOOD-4)", async ({
@@ -110,8 +116,20 @@ test("tema malam tersimpan di profil dan cookie fl_theme (SET-1, MOOD-4)", async
     .poll(async () => (await context.cookies()).find((c) => c.name === "fl_theme")?.value)
     .toBe("dark");
 
+  // tema langsung berganti tanpa muat ulang, lalu tetap malam setelah muat ulang
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.getByRole("button", { name: /^tema terang/ })).toContainText("malam");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  // kembali ke "ikuti sistem": perangkat uji memakai tema terang
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: /^tema terang/ }).click();
+  await page
+    .getByRole("dialog", { name: "tema" })
+    .getByRole("radio", { name: "ikuti sistem" })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
 test("pengingat menulis disimpan lalu dimatikan (SET-3)", async ({ page }) => {

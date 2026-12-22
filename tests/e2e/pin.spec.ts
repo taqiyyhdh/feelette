@@ -363,7 +363,8 @@ test("kunci otomatis 5 menit tersimpan dan langsung dipakai cookie PIN (SET-2)",
       .getByRole("radio", { name: "5 menit", exact: true })
       .click();
     await expect(row).toContainText("5 menit");
-    await expect.poll(savedMinutes).toBe(5);
+    // action pertama di dev bisa lambat dikompilasi saat banyak test berjalan paralel
+    await expect.poll(savedMinutes, { timeout: 15_000 }).toBe(5);
     // cookie diganti saat itu juga dengan masa berlaku 5 menit (bukan 1 menit dari helper)
     await expect.poll(unlockSecondsLeft).toBeGreaterThan(240);
 

@@ -1,5 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Gochi_Hand, Plus_Jakarta_Sans } from "next/font/google";
+import { cookies } from "next/headers";
+import { SystemTheme } from "@/components/ui/SystemTheme";
+import {
+  parseThemeMode,
+  SYSTEM_THEME_SCRIPT,
+  THEME_COLOR,
+  THEME_COOKIE,
+  type ThemeMode,
+} from "@/lib/theme";
 import "@/styles/globals.css";
 
 const gochiHand = Gochi_Hand({
@@ -27,13 +36,47 @@ export const metadata: Metadata = {
   description: "palet perasaanmu",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+async function readThemeMode(): Promise<ThemeMode> {
+  return parseThemeMode((await cookies()).get(THEME_COOKIE)?.value);
+}
+
+// warna bilah browser mengikuti tema; "ikuti sistem" memakai media query
+export async function generateViewport(): Promise<Viewport> {
+  const mode = await readThemeMode();
+  if (mode !== "system") return { themeColor: THEME_COLOR[mode] };
+  return {
+    themeColor: [
+      { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+      { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+    ],
+  };
+}
+
+// MOOD-4: data-theme dari cookie fl_theme dirender server (tanpa kedipan). Untuk "ikuti sistem"
+// atribut dipasang skrip inline sebelum halaman tampil, jadi <html> berbeda dari hasil server:
+// suppressHydrationWarning hanya berlaku untuk atribut elemen ini
+export default async function RootLayout({ children }: LayoutProps<"/">) {
   const fontVariables = `${gochiHand.variable} ${fraunces.variable} ${plusJakartaSans.variable}`;
+  const mode = await readThemeMode();
+  const system = mode === "system";
 
   return (
-    // data-theme masih tetap; dibaca dari cookie fl_theme di langkah 5.2
-    <html lang="id" data-theme="light" className={fontVariables}>
-      <body className="min-h-dvh">{children}</body>
+    <html
+      lang="id"
+      data-theme={system ? undefined : mode}
+      data-theme-mode={mode}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* skrip statis dari kode sendiri, bukan isi pengguna (AGENTS aturan 8). Selalu
+            dirender (skripnya sendiri memeriksa mode) supaya tidak disisipkan ulang oleh React */}
+        <script dangerouslySetInnerHTML={{ __html: SYSTEM_THEME_SCRIPT }} />
+      </head>
+      <body className="min-h-dvh">
+        <SystemTheme active={system} />
+        {children}
+      </body>
     </html>
   );
 }

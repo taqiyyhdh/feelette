@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { isAllowedEmail } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { themeCookie } from "@/lib/theme";
 import {
   createUnlockCookie,
   readUnlock,
@@ -62,12 +63,21 @@ export async function renewUnlockCookie(uid: string): Promise<boolean> {
   return true;
 }
 
-// dipanggil setelah PIN benar; lama berlakunya mengikuti pengaturan kunci otomatis (AUTH-4)
+// dipanggil setelah PIN benar; lama berlakunya mengikuti pengaturan kunci otomatis (AUTH-4).
+// Cookie tema ikut disalin dari profil, supaya pilihan tema terbawa ke perangkat lain (MOOD-4)
 export async function setUnlockCookie(supabase: SupabaseClient, uid: string) {
-  const { data } = await supabase.from("profiles").select("auto_lock_minutes").maybeSingle();
+  const { data } = await supabase
+    .from("profiles")
+    .select("auto_lock_minutes, theme_mode")
+    .maybeSingle();
   const ttl = (data?.auto_lock_minutes ?? 1) * 60;
   const cookie = await createUnlockCookie(uid, ttl, getServerEnv().PIN_COOKIE_SECRET);
-  (await cookies()).set(cookie.name, cookie.value, cookie.options);
+  const store = await cookies();
+  store.set(cookie.name, cookie.value, cookie.options);
+  if (data) {
+    const theme = themeCookie(data.theme_mode);
+    store.set(theme.name, theme.value, theme.options);
+  }
 }
 
 export async function clearUnlockCookie() {
