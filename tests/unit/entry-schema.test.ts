@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   createEntrySchema,
   MAX_TEXT,
-  setEntryMoodSchema,
   toEntryInsert,
   toEntryPatch,
   updateEntrySchema,
@@ -61,14 +60,6 @@ describe("createEntrySchema", () => {
     expect(parse({ mood: "biasa", entryAt: "2026-12-22T01:00:00Z" }).success).toBe(true);
     expect(parse({ mood: "biasa", entryAt: "2026-12-22T08:00:00" }).success).toBe(false);
     expect(parse({ mood: "biasa", entryAt: "kemarin" }).success).toBe(false);
-  });
-});
-
-describe("setEntryMoodSchema", () => {
-  it("butuh id uuid dan mood valid", () => {
-    expect(setEntryMoodSchema.safeParse({ id: ID, mood: "cemas" }).success).toBe(true);
-    expect(setEntryMoodSchema.safeParse({ id: "1", mood: "cemas" }).success).toBe(false);
-    expect(setEntryMoodSchema.safeParse({ id: ID, mood: "x" }).success).toBe(false);
   });
 });
 
@@ -178,6 +169,17 @@ describe("updateEntrySchema & toEntryPatch", () => {
 });
 
 describe("updateEntrySchema: simpan otomatis", () => {
+  it("mood ikut simpan otomatis; mood tak dikenal ditolak", () => {
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, updatedAt: AT, mood: "cemas" }))).toEqual(
+      {
+        mood: "cemas",
+      },
+    );
+    expect(updateEntrySchema.safeParse({ id: ID, updatedAt: AT, mood: "marah" }).success).toBe(
+      false,
+    );
+  });
+
   it("wajib membawa updatedAt untuk cek konflik", () => {
     expect(updateEntrySchema.safeParse({ id: ID, title: "x" }).success).toBe(false);
   });

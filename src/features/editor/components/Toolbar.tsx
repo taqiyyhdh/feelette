@@ -33,8 +33,8 @@ function Tool({ label, active, disabled, onClick, children }: ToolProps) {
   );
 }
 
-// ENT-5: tebal, miring, Aa (tulisan tangan), daftar berpoin
-export function Toolbar({ editor }: { editor: Editor | null }) {
+// ENT-5: tebal, miring, Aa (tulisan tangan), daftar berpoin; # membuka panel tag (MOOD-5)
+export function Toolbar({ editor, onTags }: { editor: Editor | null; onTags: () => void }) {
   const active = useEditorState({
     editor,
     selector: ({ editor }) => ({
@@ -52,7 +52,7 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
     <div
       role="toolbar"
       aria-label="format teks"
-      className="grid h-[72px] shrink-0 grid-cols-4 items-center gap-2 px-6 pt-1 pb-3.5"
+      className="grid h-[72px] shrink-0 grid-cols-5 items-center gap-2 px-6 pt-1 pb-3.5"
     >
       <Tool
         label="tebal"
@@ -98,6 +98,28 @@ export function Toolbar({ editor }: { editor: Editor | null }) {
           <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
         </svg>
       </Tool>
+      {/* MOOD-5: membuka panel mood & tag */}
+      <button
+        type="button"
+        aria-label="tag"
+        aria-haspopup="dialog"
+        onClick={onTags}
+        className="flex h-11 items-center justify-center rounded-xl text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
+      >
+        <svg
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16" />
+        </svg>
+      </button>
     </div>
   );
 }

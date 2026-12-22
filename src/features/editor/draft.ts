@@ -1,7 +1,9 @@
 import type { TipTapNode } from "@/features/entries/content-text";
+import { MOODS, type Mood } from "@/features/mood/constants";
 
 // isi editor yang disimpan otomatis (ENT-6) dan disalin ke perangkat saat belum terkirim (ENT-7)
 export type EntryFields = {
+  mood: Mood;
   title: string;
   content: TipTapNode;
   weather: string;
@@ -33,6 +35,7 @@ export function readDraft(storage: DraftStorage, id: string): Draft | null {
     if (!raw) return null;
     const draft = JSON.parse(raw) as Partial<Draft>;
     const valid =
+      MOODS.includes(draft.mood as Mood) &&
       typeof draft.title === "string" &&
       typeof draft.weather === "string" &&
       typeof draft.entryAt === "string" &&
@@ -68,6 +71,7 @@ export function clearAllDrafts(storage: DraftStorage) {
 
 export function sameFields(a: EntryFields, b: EntryFields): boolean {
   return (
+    a.mood === b.mood &&
     a.title === b.title &&
     a.weather === b.weather &&
     a.entryAt === b.entryAt &&

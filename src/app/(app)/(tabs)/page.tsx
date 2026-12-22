@@ -8,13 +8,14 @@ import { getTodayEntries } from "@/features/entries/queries";
 import { MotifGlyph } from "@/features/mood/components/Motif";
 import { lockDiary } from "@/features/pin/actions";
 import { getProfile } from "@/features/settings/queries";
+import { getTags } from "@/features/tags/queries";
 import { formatLongDateWIB, todayWIB } from "@/lib/date";
 
 export const metadata = { title: "hari ini · feelette" };
 
 // ENT-1: tanggal, prompt, grid mood, pratinjau entri hari ini, tombol simpan entri
 export default async function TodayPage() {
-  const [entries, profile] = await Promise.all([getTodayEntries(), getProfile()]);
+  const [entries, profile, tags] = await Promise.all([getTodayEntries(), getProfile(), getTags()]);
   const latest = entries[0];
   const now = new Date();
 
@@ -56,6 +57,7 @@ export default async function TodayPage() {
       <TodayWriter
         initialPrompt={profile.promptEnabled ? promptForDate(todayWIB(now)) : null}
         currentMood={latest?.mood ?? null}
+        tags={tags}
       />
 
       <TodayCard entry={latest} />

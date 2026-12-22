@@ -57,14 +57,13 @@ export const createEntrySchema = z.object({
 
 export type CreateEntryInput = z.input<typeof createEntrySchema>;
 
-export const setEntryMoodSchema = z.object({ id: z.uuid(), mood: moodSchema });
-
 // simpan otomatis (ENT-6): updatedAt = versi yang terakhir dilihat editor; force = "timpa"
 // saat konflik antar-tab. Field yang tidak dikirim tidak berubah
 export const updateEntrySchema = z.object({
   id: z.uuid(),
   updatedAt: z.string().min(1),
   force: z.boolean().optional(),
+  mood: moodSchema.optional(),
   title: titleSchema.optional(),
   content: entryContentSchema.optional(),
   weather: z.string().trim().max(MAX_WEATHER).optional(),
@@ -100,6 +99,7 @@ export function toEntryInsert(
 
 export function toEntryPatch(data: z.output<typeof updateEntrySchema>): TablesUpdate<"entries"> {
   return {
+    ...(data.mood && { mood: data.mood }),
     ...(data.title !== undefined && { title: data.title || null }),
     ...(data.content && contentFields(data.content)),
     ...(data.weather !== undefined && { weather: data.weather || null }),

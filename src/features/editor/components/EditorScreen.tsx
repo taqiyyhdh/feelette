@@ -2,13 +2,17 @@
 
 import type { Editor } from "@tiptap/react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/Button";
 import { cx } from "@/lib/cx";
 import { formatTimeWIB } from "@/lib/date";
 import { countWords, extractText } from "@/features/entries/content-text";
 import type { EntryDetail } from "@/features/entries/queries";
+import { MoodSheet } from "@/features/entries/components/MoodSheet";
 import { MAX_TITLE } from "@/features/entries/schema";
+import type { Mood } from "@/features/mood/constants";
+import { setEntryTags } from "@/features/tags/actions";
+import type { Tag } from "@/features/tags/queries";
 import { clearDraft } from "../draft";
 import { useAutosave, type SaveStatus } from "../hooks/useAutosave";
 import { EntryMetaChips } from "./EntryMetaChips";
@@ -37,14 +41,20 @@ function StatusText({ status, onRetry }: { status: SaveStatus; onRetry: () => vo
 
 // layar menulis penuh (ENT-5 – ENT-8): kartu kertas bergaris margin, toolbar format di bawah.
 // Dirender hanya di klien (EditorLoader) karena draf dibaca dari localStorage saat mulai
-export function EditorScreen({ entry }: { entry: EntryDetail }) {
+export function EditorScreen({ entry, allTags }: { entry: EntryDetail; allTags: Tag[] }) {
   const router = useRouter();
   const [editor, setEditor] = useState<Editor | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [tags, setTags] = useState(entry.tags);
+  const [sheetKey, setSheetKey] = useState(0);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [tagsFailed, setTagsFailed] = useState(false);
+  const [applying, startApplying] = useTransition();
   const { fields, status, update, flush, retry, overwrite } = useAutosave({
     id: entry.id,
     updatedAt: entry.updated_at,
     initial: {
+      mood: entry.mood,
       title: entry.title ?? "",
       content: entry.content,
       weather: entry.weather ?? "",
@@ -54,6 +64,27 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
   // isi awal editor dibaca sekali (bisa berasal dari draf yang dipulihkan)
   const [initialContent] = useState(fields.content);
   const words = useMemo(() => countWords(extractText(fields.content)), [fields.content]);
+
+  function openSheet() {
+    setTagsFailed(false);
+    setSheetKey((key) => key + 1);
+    setSheetOpen(true);
+  }
+
+  // MOOD-5: mood ikut simpan otomatis; tag disimpan langsung (tabel terpisah, tanpa draf)
+  function applySheet({ mood, tags: chosen }: { mood: Mood; tags: Tag[] }) {
+    if (mood !== fields.mood) update({ mood });
+    const ids = chosen.map((tag) => tag.id);
+    const same = ids.length === tags.length && tags.every((tag) => ids.includes(tag.id));
+    if (same) return setSheetOpen(false);
+    setTagsFailed(false);
+    startApplying(async () => {
+      const result = await setEntryTags({ id: entry.id, tagIds: ids }).catch(() => null);
+      if (!result || "error" in result) return setTagsFailed(true);
+      setTags(chosen);
+      setSheetOpen(false);
+    });
+  }
 
   // "selesai" hanya pergi bila semua sudah tersimpan; "kembali" selalu pergi (draf aman)
   async function leave(requireSaved: boolean) {
@@ -139,8 +170,9 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
           <div className="relative flex flex-col gap-3 pl-7">
             <EntryMetaChips
               entryAt={fields.entryAt}
-              mood={entry.mood}
+              mood={fields.mood}
               weather={fields.weather}
+              onMoodClick={openSheet}
               onEntryAtChange={(entryAt) => update({ entryAt })}
               onWeatherChange={(weather) => update({ weather })}
             />
@@ -173,21 +205,33 @@ export function EditorScreen({ entry }: { entry: EntryDetail }) {
       </div>
 
       <div className="mx-3 flex min-h-11 items-center justify-between gap-3 rounded-b-[22px] border-[1.5px] border-t-2 [border-top-style:dashed] border-line bg-card px-[18px] py-2">
-        <div className="flex flex-wrap gap-1.5">
-          {entry.tags.map((tag) => (
-            <span
+        <ul aria-label="tag entri" className="flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <li
               key={tag.id}
-              data-mood={entry.mood}
+              data-mood={fields.mood}
               className="rounded-full bg-mood-bg px-3 py-0.5 font-hand text-[15px] text-on-mood"
             >
               #{tag.name}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
         <span className="shrink-0 text-xs text-sub">{words} kata</span>
       </div>
 
-      <Toolbar editor={editor} />
+      <Toolbar editor={editor} onTags={openSheet} />
+
+      <MoodSheet
+        key={sheetKey}
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        initialMood={fields.mood}
+        initialTagIds={tags.map((tag) => tag.id)}
+        tags={allTags}
+        pending={applying}
+        error={tagsFailed ? "tag belum tersimpan. coba lagi, ya." : null}
+        onApply={applySheet}
+      />
     </div>
   );
 }

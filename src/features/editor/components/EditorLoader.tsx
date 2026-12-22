@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { EntryDetail } from "@/features/entries/queries";
+import type { Tag } from "@/features/tags/queries";
 
 // TipTap dan draf localStorage hanya ada di browser: editor tidak dirender di server.
 // Kerangka kartu kertas tampil selama modul editor diunduh (design README: status muat)
@@ -21,6 +22,6 @@ const EditorScreen = dynamic(() => import("./EditorScreen").then((m) => m.Editor
   ),
 });
 
-export function EditorLoader({ entry }: { entry: EntryDetail }) {
-  return <EditorScreen entry={entry} />;
+export function EditorLoader({ entry, allTags }: { entry: EntryDetail; allTags: Tag[] }) {
+  return <EditorScreen entry={entry} allTags={allTags} />;
 }

@@ -26,6 +26,7 @@ function memoryStorage(): Storage {
 
 const ID = "3f2b8c1e-6a4d-4f7e-9b1a-2c5d8e0f1a2b";
 const fields: EntryFields = {
+  mood: "senang",
   title: "sore",
   content: {
     type: "doc",
@@ -91,8 +92,17 @@ describe("restoreDecision", () => {
     expect(restoreDecision(draft, server)).toBe("none");
   });
 
+  it("draf dari versi lama tanpa mood diabaikan", () => {
+    const storage = memoryStorage();
+    const old: Partial<Draft> = { ...draft };
+    delete old.mood;
+    storage.setItem(draftKey(ID), JSON.stringify(old));
+    expect(readDraft(storage, ID)).toBeNull();
+  });
+
   it("draf berbeda dan server belum berubah: draf dipakai lalu dikirim", () => {
     expect(restoreDecision({ ...draft, title: "sore hujan" }, server)).toBe("apply");
+    expect(restoreDecision({ ...draft, mood: "lelah" }, server)).toBe("apply");
   });
 
   it("draf berbeda tapi server sudah berubah di tempat lain: konflik", () => {

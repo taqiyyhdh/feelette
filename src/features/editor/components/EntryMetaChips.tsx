@@ -8,6 +8,7 @@ type EntryMetaChipsProps = {
   weather: string;
   onEntryAtChange: (entryAt: string) => void;
   onWeatherChange: (weather: string) => void;
+  onMoodClick: () => void;
 };
 
 const chip = "relative flex h-[30px] items-center rounded-full px-3 text-xs";
@@ -19,6 +20,7 @@ export function EntryMetaChips({
   weather,
   onEntryAtChange,
   onWeatherChange,
+  onMoodClick,
 }: EntryMetaChipsProps) {
   return (
     <div className="flex flex-wrap gap-1.5">
@@ -38,12 +40,16 @@ export function EntryMetaChips({
           className="absolute inset-0 cursor-pointer opacity-0"
         />
       </label>
-      <span
+      <button
+        type="button"
         data-mood={mood}
-        className={`${chip} border-[1.5px] border-line bg-mood-dot font-hand text-base text-on-mood`}
+        aria-label={`mood: ${mood}. ganti mood dan tag`}
+        onClick={onMoodClick}
+        className={`${chip} gap-1 border-[1.5px] border-line bg-mood-dot font-hand text-base text-on-mood before:absolute before:inset-x-0 before:-inset-y-[7px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line`}
       >
         {mood}
-      </span>
+        <span aria-hidden="true">▾</span>
+      </button>
       <input
         type="text"
         aria-label="cuaca"

@@ -149,7 +149,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.3** `feat(editor): editor tiptap dan format teks (ENT-5)`
   - Kerjakan: `features/editor/` (StarterKit, mark `handwriting`, toolbar), halaman `/entri/[id]/edit` sesuai mockup, lazy-load. `/entri/baru` tidak dibuat (keputusan pemilik, 2026-12-22): entri sudah dibuat saat mood dipilih
   - Selesai bila: tebal, miring, daftar, dan "Aa" berfungsi dan tersimpan
-- [ ] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
+- [x] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
   - Kerjakan: `updateEntry` dengan cek `updatedAt`, debounce 1,5 detik, status "tersimpan · HH.MM", draf `localStorage`, hitung kata
   - Selesai bila: mematikan jaringan lalu menyalakannya lagi tidak menghilangkan tulisan
 - [ ] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`

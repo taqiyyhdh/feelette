@@ -2,10 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUnlockedUser } from "@/lib/session";
-import type { Mood } from "@/features/mood/constants";
 import {
   createEntrySchema,
-  setEntryMoodSchema,
   toEntryInsert,
   toEntryPatch,
   updateEntrySchema,
@@ -45,29 +43,6 @@ export async function createEntry(
 
   revalidatePath("/");
   return { id: data.id };
-}
-
-export async function setEntryMood(input: {
-  id: string;
-  mood: Mood;
-}): Promise<{ mood: Mood } | EntryActionError> {
-  const { supabase } = await requireUnlockedUser();
-  const parsed = setEntryMoodSchema.safeParse(input);
-  if (!parsed.success) return { error: "invalid" };
-
-  const { data, error } = await supabase
-    .from("entries")
-    .update({ mood: parsed.data.mood })
-    .eq("id", parsed.data.id)
-    .select("mood")
-    .maybeSingle();
-  if (error) return { error: "failed" };
-  // entri tidak ada dan milik orang lain terlihat sama karena RLS (AGENTS aturan 5)
-  if (!data) return { error: "notFound" };
-
-  revalidatePath("/");
-  revalidatePath(`/entri/${parsed.data.id}`);
-  return { mood: data.mood };
 }
 
 // ENT-6: simpan otomatis. Hanya berhasil bila entri belum diubah tab lain sejak updatedAt,
