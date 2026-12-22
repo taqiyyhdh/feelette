@@ -184,6 +184,12 @@
   --m-page: var(--m-bg);
   --m-card: var(--m-tint);
   --m-note: var(--m-bg);
+  /* angka di atas titik mood (sel kalender) */
+  --m-on-dot: var(--on-mood);
+}
+/* titik berat terlalu gelap untuk teks gelap; sama di kedua tema */
+[data-mood="berat"] {
+  --m-on-dot: #ffffff;
 }
 [data-theme="dark"] [data-mood] {
   --m-surface: var(--card);

@@ -55,7 +55,6 @@ feelette/
 │  │  │  │  ├─ arsip/page.tsx
 │  │  │  │  └─ pengaturan/page.tsx
 │  │  │  ├─ entri/             # tanpa navigasi bawah (sesuai mockup)
-│  │  │  │  ├─ baru/page.tsx
 │  │  │  │  └─ [id]/{page.tsx, edit/page.tsx}
 │  │  │  ├─ rekap/page.tsx
 │  │  │  ├─ setahun-lalu/page.tsx

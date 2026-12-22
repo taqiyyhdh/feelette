@@ -174,7 +174,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** kalender, rekap, kenangan, dan arsip.
 **Branch:** `fase-4-melihat-kembali`
 
-- [ ] **4.1** `feat(db): fungsi kalender dan rekap bulanan`
+- [x] **4.1** `feat(db): fungsi kalender dan rekap bulanan`
   - Kerjakan: migrasi `<timestamp>_views.sql` (`calendar_month`, `monthly_recap`, `security invoker`) + test pgTAP
   - Selesai bila: fungsi hanya mengembalikan data milik pemanggil
 - [ ] **4.2** `feat(calendar): kalender mood bulanan (VIEW-1, VIEW-2)`

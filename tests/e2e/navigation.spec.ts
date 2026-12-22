@@ -6,8 +6,9 @@ test.beforeEach(async ({ context, baseURL }) => {
   await signIn(context, baseURL);
 });
 
-const TABS = [
-  { label: "kalender", path: "/kalender", title: "kalender" },
+// judul kalender = nama bulan, diawali "kalender" untuk pembaca layar
+const TABS: { label: string; path: string; title: string | RegExp }[] = [
+  { label: "kalender", path: "/kalender", title: /^kalender [a-z]+ \d{4}$/ },
   { label: "arsip", path: "/arsip", title: "arsip" },
   { label: "pengaturan", path: "/pengaturan", title: "pengaturan" },
   { label: "tulis", path: "/", title: "hari ini" },
