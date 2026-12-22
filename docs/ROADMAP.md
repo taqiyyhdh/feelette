@@ -118,7 +118,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **2.3** `feat(pin): halaman buat pin pertama kali (AUTH-3)`
   - Kerjakan: `/pin/buat` (masukkan → ulangi), validasi PIN lemah, callback mengarahkan ke sini jika `has_pin()` false
   - Selesai bila: PIN tersimpan dan pengguna diarahkan ke `/`
-- [ ] **2.4** `feat(pin): cookie buka kunci dan halaman kunci (AUTH-4)`
+- [x] **2.4** `feat(pin): cookie buka kunci dan halaman kunci (AUTH-4)`
   - Kerjakan: `lib/unlock-cookie.ts` (HMAC Web Crypto), `/kunci`, Server Action `unlockWithPin`, `proxy.ts` mengecek `fl_unlock` + parameter `next`
   - Selesai bila: tanpa cookie, setiap route `(app)` diarahkan ke `/kunci`; PIN benar membuka kembali ke halaman asal
 - [ ] **2.5** `feat(pin): batas percobaan dan hitung mundur (AUTH-5)`

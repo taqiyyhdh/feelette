@@ -268,7 +268,7 @@ Request ─► proxy.ts
 - Parameter `next` disaring `safeNextPath` (`src/lib/safe-path.ts`) di halaman `/kunci` dan di `unlockWithPin`: hanya path di aplikasi ini, bukan `/kunci`, `/pin/buat`, atau `/masuk`. Selain itu, tujuan kembali ke `/`.
 - `/kunci` mengarahkan ke `/pin/buat` bila `has_pin()` false. Proxy tidak memanggil `has_pin()`, jadi setiap request tidak perlu query ke database.
 - Hook klien `useAutoLock` memantau `visibilitychange` dan aktivitas. Jika melewati batas, klien langsung pindah ke `/kunci`.
-- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`.
+- `verify_pin`: salah ke-5 → `locked_until = now() + 60s × 2^(n-5)`, maks. 1 hari. Selama jeda, PIN tidak diperiksa (yang benar pun ditolak) dan percobaan tidak dihitung. Benar → reset `failed_count`. Layar kunci dan ganti PIN menampilkan hitung mundur dari `retry_after` dan menonaktifkan keypad. Status jeda baru diketahui setelah mencoba: setelah muat ulang, keypad aktif lagi, dan percobaan berikutnya langsung mengembalikan sisa jeda tanpa dihitung.
 - **Lupa PIN:** `signOut()` → login Google lagi → `/auth/callback?lupa=1` → `rpc('reset_pin')` → `/pin/buat`.
 
 ### 4.3 Menulis dengan simpan otomatis

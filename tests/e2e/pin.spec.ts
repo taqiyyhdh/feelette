@@ -93,3 +93,39 @@ test("akun tanpa PIN diarahkan dari /kunci ke /pin/buat", async ({ page, context
   await page.goto("/");
   await expect(page).toHaveURL("/pin/buat");
 });
+
+test("salah 5 kali menampilkan hitung mundur 60 detik dan keypad nonaktif (AUTH-5)", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const { supabase } = await signIn(context, baseURL, { unlocked: false });
+  await supabase.rpc("reset_pin");
+  await supabase.rpc("set_pin", { pin: E2E_PIN });
+  // jam palsu di browser: akhir hitung mundur dicek tanpa menunggu 60 detik sungguhan
+  await page.clock.install();
+
+  await page.goto("/kunci");
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    await typePin(page, "0852");
+    await expect(page.getByText("PIN salah. coba lagi, ya.")).toBeVisible();
+  }
+  await typePin(page, "0852");
+
+  const timer = page.getByRole("timer");
+  await expect(timer).toHaveText("coba lagi dalam 60 detik.");
+  await expect(page.getByText("terlalu sering salah.")).toBeVisible();
+  const keypad = page.getByRole("group", { name: "papan angka PIN" });
+  await expect(keypad.getByRole("button", { name: "5", exact: true })).toBeDisabled();
+  await expect(keypad.getByRole("button", { name: "hapus angka" })).toBeDisabled();
+
+  await page.clock.fastForward(30_000);
+  await expect(timer).toHaveText("coba lagi dalam 30 detik.");
+
+  await page.clock.fastForward(31_000);
+  await expect(timer).toHaveCount(0);
+  await expect(keypad.getByRole("button", { name: "5", exact: true })).toBeEnabled();
+
+  // jeda di server tetap jalan dengan jam sungguhan; hapus PIN supaya test lain tidak ikut terjeda
+  await supabase.rpc("reset_pin");
+});
