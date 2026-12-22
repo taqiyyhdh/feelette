@@ -27,6 +27,10 @@
   --color-switch-on: var(--switch-on);
   --color-switch-off: var(--switch-off);
   --color-switch-thumb: var(--switch-thumb);
+  --color-logo-line: var(--logo-line);
+  --color-logo-moon: var(--logo-moon);
+  --color-google-badge: var(--google-badge);
+  --color-google-badge-text: var(--google-badge-text);
 
   --color-mood-bg: var(--m-bg);
   --color-mood-dot: var(--m-dot);

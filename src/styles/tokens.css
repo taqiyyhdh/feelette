@@ -32,6 +32,13 @@
   --switch-off: #f3e3ea;
   --switch-thumb: #ffffff;
 
+  /* logo layar masuk (kilau, awan, bulan sabit) */
+  --logo-line: #2a1f24;
+  --logo-moon: #dce8f5;
+  /* lencana "G" di tombol masuk */
+  --google-badge: #ffffff;
+  --google-badge-text: #2a1f24;
+
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
   --page-pattern-position: 0 0;
@@ -61,6 +68,11 @@
   --switch-on: #f5b9cf;
   --switch-off: #3a3e6e;
   --switch-thumb: #ffffff;
+
+  --logo-line: #f5b9cf;
+  --logo-moon: #2c3a66;
+  --google-badge: #ffffff;
+  --google-badge-text: #2a1f24;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),

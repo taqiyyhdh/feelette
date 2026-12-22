@@ -1,0 +1,28 @@
+import { expect, test } from "@playwright/test";
+
+test("halaman masuk menampilkan tombol google", async ({ page }) => {
+  await page.goto("/masuk");
+
+  await expect(page).toHaveTitle("masuk · feelette");
+  await expect(page.getByRole("heading", { level: 1, name: "feelette" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "masuk dengan Google" })).toBeEnabled();
+  await expect(page.getByText("hanya akun yang sudah diizinkan yang bisa masuk.")).toBeVisible();
+});
+
+test("tombol google mengarah ke oauth supabase dengan pkce", async ({ page }) => {
+  // navigasi ke Supabase dicegat supaya test tidak bergantung pada Google atau jaringan
+  await page.route("**/auth/v1/authorize**", (route) =>
+    route.fulfill({ status: 200, contentType: "text/plain", body: "oauth dicegat" }),
+  );
+  await page.goto("/masuk");
+
+  const [request] = await Promise.all([
+    page.waitForRequest("**/auth/v1/authorize**"),
+    page.getByRole("button", { name: "masuk dengan Google" }).click(),
+  ]);
+
+  const url = new URL(request.url());
+  expect(url.searchParams.get("provider")).toBe("google");
+  expect(new URL(url.searchParams.get("redirect_to") ?? "").pathname).toBe("/auth/callback");
+  expect(url.searchParams.get("code_challenge")).toBeTruthy();
+});

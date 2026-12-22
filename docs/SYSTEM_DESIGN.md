@@ -338,8 +338,10 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--on-mood` (teks di atas pastel) | `#2A1F24` | `#2A1F24` |
 | `--scrim` (latar di belakang panel/dialog) | `rgba(42,31,36,.45)` | `rgba(8,8,24,.62)` |
 | `--switch-on` / `--switch-off` / `--switch-thumb` | `#EF6F9A` / `#F3E3EA` / `#FFFFFF` | `#F5B9CF` / `#3A3E6E` / `#FFFFFF` |
+| `--logo-line` / `--logo-moon` (motif logo layar masuk) | `#2A1F24` / `#DCE8F5` | `#F5B9CF` / `#2C3A66` |
+| `--google-badge` / `--google-badge-text` (lencana "G") | `#FFFFFF` / `#2A1F24` | `#FFFFFF` / `#2A1F24` |
 
-Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Nilai lengkap ada di `src/styles/tokens.css`.
+Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Nilai lengkap ada di `src/styles/tokens.css`.
 
 ### 6.2 Tema mood
 
