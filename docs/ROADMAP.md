@@ -89,7 +89,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`
   - Kerjakan: cek `ALLOWED_EMAILS` di callback dan di `requireUser()`; pesan galat di `/masuk?galat=akses`; unit test fungsi `isAllowedEmail`
   - Selesai bila: akun Google lain ditolak dan sesinya dihapus
-- [ ] **1.4** `feat(auth): lindungi route aplikasi`
+- [x] **1.4** `feat(auth): lindungi route aplikasi`
   - Kerjakan: `proxy.ts` mengarahkan pengguna tanpa sesi ke `/masuk`; matcher mengecualikan aset, `/auth/callback`, `/api/health`
   - Selesai bila: membuka `/kalender` tanpa login diarahkan ke `/masuk`
 - [ ] **1.5** `feat(auth): keluar dari akun (AUTH-8)`

@@ -74,3 +74,18 @@ test("helper login memasang sesi yang dikenali aplikasi", async ({ page, context
   const cookies = await context.cookies();
   expect(cookies.some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(true);
 });
+
+test("keluar mengembalikan semua route ke halaman masuk", async ({ page, context, baseURL }) => {
+  await signIn(context, baseURL);
+  await page.goto("/pengaturan");
+  await page.getByRole("button", { name: "keluar" }).click();
+
+  await expect(page).toHaveURL("/masuk");
+  const cookies = await context.cookies();
+  expect(cookies.some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(false);
+
+  for (const path of ["/", "/kalender", "/pengaturan"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/masuk");
+  }
+});
