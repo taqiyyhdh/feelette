@@ -1,5 +1,6 @@
 import { tz } from "@date-fns/tz";
 import { format } from "date-fns";
+import { id } from "date-fns/locale";
 
 // "hari" di feelette selalu dihitung dalam WIB, apa pun zona waktu server atau browser
 export const WIB_TIMEZONE = "Asia/Jakarta";
@@ -13,4 +14,9 @@ export function toDateKeyWIB(date: Date | string | number): string {
 
 export function todayWIB(now: Date = new Date()): string {
   return toDateKeyWIB(now);
+}
+
+// "rabu, 16 desember 2026": huruf kecil sesuai gaya antarmuka
+export function formatLongDateWIB(date: Date | string | number): string {
+  return format(date, "EEEE, d MMMM yyyy", { in: wib, locale: id }).toLowerCase();
 }

@@ -182,7 +182,7 @@ $$;
 
 | Action | Input (Zod) | Hasil |
 | --- | --- | --- |
-| `createEntry` | `{ mood, title?, content?, tagIds?, entryAt? }` | `{ id }` |
+| `createEntry` | `{ mood, title?, content?, tagIds?, entryAt?, promptText? }` | `{ id }` (dipanggil saat mood dipilih; entri tanpa tulisan tetap tersimpan sebagai catatan mood) |
 | `updateEntry` | `{ id, updatedAt, ...field berubah }` | `{ updatedAt }` atau `{ conflict: true }` |
 | `deleteEntry` | `{ id }` | hapus baris entri (relasi `entry_tags` ikut terhapus lewat cascade), lalu redirect `/arsip` |
 | `setEntryMood` | `{ id, mood }` | `{ mood }` |
@@ -355,6 +355,8 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--pin-dot` / `--pin-dot-empty` (titik PIN terisi / kosong) | `#EF6F9A` / `#D9789E` | `#F5B9CF` / `#8F8BB8` |
 | `--key-line` (garis tombol angka PIN) | `#2A1F24` | `#4A4E86` |
 | `--lock-moon` (isian bulan sabit layar kunci; garisnya `--logo-line`) | `#DCE8F5` | `#2C2F55` |
+| `--dash-strong` (garis putus kartu prompt) | `#D9789E` | `#8F8BB8` |
+| `--soft` (latar lembut tombol ↻ prompt dan chip editor) | `#F9D5E0` | `#3A3E6E` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 

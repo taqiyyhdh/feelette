@@ -140,7 +140,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** bisa menulis, menyimpan, membaca, dan menghapus entri bertema mood.
 **Branch:** `fase-3-menulis`
 
-- [ ] **3.1** `feat(entries): skema zod dan action buat entri (ENT-4)`
+- [x] **3.1** `feat(entries): skema zod dan action buat entri (ENT-4)`
   - Kerjakan: `features/entries/schema.ts`, `createEntry`, `setEntryMood`, util `extractText(content)` + unit test
   - Selesai bila: unit test lulus; entri tersimpan dengan `date_key` WIB yang benar
 - [ ] **3.2** `feat(home): beranda tulis hari ini dan prompt (ENT-1, ENT-2)`

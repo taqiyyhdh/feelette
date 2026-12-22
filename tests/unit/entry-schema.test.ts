@@ -109,6 +109,20 @@ describe("toEntryInsert", () => {
     expect(row.word_count).toBe(4);
   });
 
+  it("prompt ikut disimpan; kosong atau tidak ada menjadi null", () => {
+    expect(build({ mood: "biasa", promptText: "apa kabar hari ini?" }).prompt_text).toBe(
+      "apa kabar hari ini?",
+    );
+    expect(build({ mood: "biasa", promptText: "  " }).prompt_text).toBeNull();
+    expect(build({ mood: "biasa" }).prompt_text).toBeNull();
+  });
+
+  it("prompt maks. 200 karakter", () => {
+    expect(
+      createEntrySchema.safeParse({ mood: "biasa", promptText: "a".repeat(201) }).success,
+    ).toBe(false);
+  });
+
   it("tidak pernah mengisi user_id", () => {
     expect(build({ mood: "biasa" })).not.toHaveProperty("user_id");
   });

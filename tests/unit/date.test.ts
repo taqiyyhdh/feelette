@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { toDateKeyWIB, todayWIB } from "@/lib/date";
+import { formatLongDateWIB, toDateKeyWIB, todayWIB } from "@/lib/date";
 
 describe("toDateKeyWIB", () => {
   it("jam 23.30 WIB masih di hari yang sama", () => {
@@ -52,5 +52,15 @@ describe("todayWIB", () => {
 
   it("tanpa argumen memakai waktu sekarang dalam format yyyy-MM-dd", () => {
     expect(todayWIB()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe("formatLongDateWIB", () => {
+  it("nama hari dan bulan bahasa Indonesia, huruf kecil, dalam WIB", () => {
+    expect(formatLongDateWIB(new Date("2026-12-16T05:00:00Z"))).toBe("rabu, 16 desember 2026");
+  });
+
+  it("00.30 WIB sudah tanggal berikutnya", () => {
+    expect(formatLongDateWIB(new Date("2026-12-16T17:30:00Z"))).toBe("kamis, 17 desember 2026");
   });
 });

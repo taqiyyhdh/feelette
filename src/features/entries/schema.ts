@@ -8,6 +8,7 @@ import { countWords, extractText, type TipTapNode } from "./content-text";
 export const MAX_TITLE = 160;
 export const MAX_TEXT = 50_000;
 export const MAX_TAGS = 10;
+export const MAX_PROMPT = 200;
 
 export const moodSchema = z.enum(MOODS);
 
@@ -35,6 +36,8 @@ export const createEntrySchema = z.object({
   content: entryContentSchema.optional(),
   tagIds: z.array(z.uuid()).max(MAX_TAGS).optional(),
   entryAt: z.iso.datetime({ offset: true }).optional(),
+  // prompt yang tampil saat entri dibuat, ikut disimpan agar tetap terbaca di editor (ENT-2)
+  promptText: z.string().trim().max(MAX_PROMPT).optional(),
 });
 
 export type CreateEntryInput = z.input<typeof createEntrySchema>;
@@ -60,5 +63,6 @@ export function toEntryInsert(
     word_count: countWords(contentText),
     entry_at: entryAt,
     date_key: toDateKeyWIB(entryAt),
+    prompt_text: data.promptText || null,
   };
 }
