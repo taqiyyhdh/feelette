@@ -357,6 +357,9 @@ Diambil dari papan **Panduan tema** di mockup.
 | `--lock-moon` (isian bulan sabit layar kunci; garisnya `--logo-line`) | `#DCE8F5` | `#2C2F55` |
 | `--dash-strong` (garis putus kartu prompt) | `#D9789E` | `#8F8BB8` |
 | `--soft` (latar lembut tombol ↻ prompt dan chip editor) | `#F9D5E0` | `#3A3E6E` |
+| `--paper-dot` / `--margin-line` (kertas bertitik dan garis margin editor) | `rgba(239,155,184,.35)` / `#EF9BB8` | `rgba(245,185,207,.18)` / `#8F5A7A` |
+| `--weather-bg` / `--weather-ink` (chip cuaca) | `#DCEBF7` / `#2F4E78` | `#DCEBF7` / `#2F4E78` |
+| `--mark-bg` (sorotan teks tebal di isi entri; teksnya `--on-mood`) | `#F9D5E0` | `#F9D5E0` |
 
 Token di bawah garis `--danger` diambil dari mockup (dialog hapus, pengaturan, panel mood) saat membuat komponen dasar (langkah 0.4). Token logo dan lencana "G" diambil dari mockup masuk (langkah 1.1). Token PIN diambil dari mockup buat PIN, kunci, dan ganti PIN (langkah 2.2). Nilai lengkap ada di `src/styles/tokens.css`.
 

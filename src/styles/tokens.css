@@ -48,6 +48,12 @@
   /* garis putus kartu prompt dan latar lembut tombol ↻ / chip editor (langkah 3.2) */
   --dash-strong: #d9789e;
   --soft: #f9d5e0;
+  /* editor (langkah 3.3): titik kertas, garis margin, chip cuaca, sorotan teks tebal */
+  --paper-dot: rgba(239, 155, 184, 0.35);
+  --margin-line: #ef9bb8;
+  --weather-bg: #dcebf7;
+  --weather-ink: #2f4e78;
+  --mark-bg: #f9d5e0;
 
   --page-pattern: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1.2px);
   --page-pattern-size: 7px 7px;
@@ -90,6 +96,11 @@
   --lock-moon: #2c2f55;
   --dash-strong: #8f8bb8;
   --soft: #3a3e6e;
+  --paper-dot: rgba(245, 185, 207, 0.18);
+  --margin-line: #8f5a7a;
+  --weather-bg: #dcebf7;
+  --weather-ink: #2f4e78;
+  --mark-bg: #f9d5e0;
 
   --page-pattern:
     radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1.4px),

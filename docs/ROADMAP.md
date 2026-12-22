@@ -143,11 +143,11 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.1** `feat(entries): skema zod dan action buat entri (ENT-4)`
   - Kerjakan: `features/entries/schema.ts`, `createEntry`, `setEntryMood`, util `extractText(content)` + unit test
   - Selesai bila: unit test lulus; entri tersimpan dengan `date_key` WIB yang benar
-- [ ] **3.2** `feat(home): beranda tulis hari ini dan prompt (ENT-1, ENT-2)`
+- [x] **3.2** `feat(home): beranda tulis hari ini dan prompt (ENT-1, ENT-2)`
   - Kerjakan: `app/(app)/page.tsx`, `content/prompts.ts` (±60 prompt), `MoodGrid` 3×3, kartu pratinjau entri hari ini
   - Selesai bila: memilih mood membuat entri baru; prompt sama sepanjang hari dan ↻ menggantinya
 - [ ] **3.3** `feat(editor): editor tiptap dan format teks (ENT-5)`
-  - Kerjakan: `features/editor/` (StarterKit, mark `handwriting`, toolbar), halaman `/entri/baru` & `/entri/[id]/edit` sesuai mockup, lazy-load
+  - Kerjakan: `features/editor/` (StarterKit, mark `handwriting`, toolbar), halaman `/entri/[id]/edit` sesuai mockup, lazy-load. `/entri/baru` tidak dibuat (keputusan pemilik, 2026-12-22): entri sudah dibuat saat mood dipilih
   - Selesai bila: tebal, miring, daftar, dan "Aa" berfungsi dan tersimpan
 - [ ] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
   - Kerjakan: `updateEntry` dengan cek `updatedAt`, debounce 1,5 detik, status "tersimpan · HH.MM", draf `localStorage`, hitung kata

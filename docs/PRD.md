@@ -60,7 +60,7 @@ Prioritas memakai **MoSCoW**: **M** = Must (wajib MVP), **S** = Should (MVP bila
 | 2 | Buat PIN (pertama kali) | `/pin/buat` | M |
 | 3 | Kunci PIN | `/kunci` | M |
 | 4 | Tulis hari ini (beranda) | `/` | M |
-| 5 | Editor menulis (layar penuh) | `/entri/baru`, `/entri/[id]/edit` | M |
+| 5 | Editor menulis (layar penuh) | `/entri/[id]/edit` (entri dibuat saat mood dipilih; tanpa `/entri/baru`) | M |
 | 6 | Baca entri (tema ikut mood) | `/entri/[id]` | M |
 | 7 | Panel pilih mood & tag (bottom sheet) | komponen | M |
 | 8 | Dialog hapus entri | komponen | M |

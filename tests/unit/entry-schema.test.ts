@@ -4,6 +4,8 @@ import {
   MAX_TEXT,
   setEntryMoodSchema,
   toEntryInsert,
+  toEntryPatch,
+  updateEntrySchema,
 } from "@/features/entries/schema";
 
 const ID = "3f2b8c1e-6a4d-4f7e-9b1a-2c5d8e0f1a2b";
@@ -125,5 +127,45 @@ describe("toEntryInsert", () => {
 
   it("tidak pernah mengisi user_id", () => {
     expect(build({ mood: "biasa" })).not.toHaveProperty("user_id");
+  });
+});
+
+describe("updateEntrySchema & toEntryPatch", () => {
+  const doc = (...content: unknown[]) => ({ type: "doc", content });
+  const para = (text: string, marks?: unknown[]) => ({
+    type: "paragraph",
+    content: [{ type: "text", text, marks }],
+  });
+
+  it("menerima format ENT-5: tebal, miring, Aa, daftar", () => {
+    const content = doc(
+      para("halo", [{ type: "bold" }, { type: "italic" }, { type: "handwriting" }]),
+      { type: "bulletList", content: [{ type: "listItem", content: [para("satu")] }] },
+    );
+    expect(updateEntrySchema.safeParse({ id: ID, content }).success).toBe(true);
+  });
+
+  it.each([
+    ["heading", doc({ type: "heading", attrs: { level: 1 }, content: [] })],
+    ["codeBlock", doc({ type: "codeBlock" })],
+    ["mark link", doc(para("x", [{ type: "link", attrs: { href: "javascript:alert(1)" } }]))],
+    ["mark strike", doc(para("x", [{ type: "strike" }]))],
+  ])("menolak %s", (_, content) => {
+    expect(updateEntrySchema.safeParse({ id: ID, content }).success).toBe(false);
+  });
+
+  it("patch hanya berisi field yang dikirim", () => {
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, title: " pagi " }))).toEqual({
+      title: "pagi",
+    });
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID, title: "" }))).toEqual({ title: null });
+    expect(toEntryPatch(updateEntrySchema.parse({ id: ID }))).toEqual({});
+  });
+
+  it("isi baru menghitung ulang content_text dan word_count", () => {
+    const patch = toEntryPatch(updateEntrySchema.parse({ id: ID, content: doc(para("dua kata")) }));
+    expect(patch.content_text).toBe("dua kata");
+    expect(patch.word_count).toBe(2);
+    expect(patch).not.toHaveProperty("title");
   });
 });

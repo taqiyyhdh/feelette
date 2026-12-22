@@ -7,6 +7,9 @@ import {
   createEntrySchema,
   setEntryMoodSchema,
   toEntryInsert,
+  toEntryPatch,
+  updateEntrySchema,
+  type UpdateEntryInput,
   type CreateEntryInput,
 } from "./schema";
 
@@ -65,4 +68,26 @@ export async function setEntryMood(input: {
   revalidatePath("/");
   revalidatePath(`/entri/${parsed.data.id}`);
   return { mood: data.mood };
+}
+
+// ENT-5: simpan judul dan isi dari editor; hanya field yang dikirim yang berubah
+export async function updateEntry(
+  input: UpdateEntryInput,
+): Promise<{ updatedAt: string } | EntryActionError> {
+  const { supabase } = await requireUnlockedUser();
+  const parsed = updateEntrySchema.safeParse(input);
+  if (!parsed.success) return { error: "invalid" };
+
+  const { data, error } = await supabase
+    .from("entries")
+    .update(toEntryPatch(parsed.data))
+    .eq("id", parsed.data.id)
+    .select("updated_at")
+    .maybeSingle();
+  if (error) return { error: "failed" };
+  if (!data) return { error: "notFound" };
+
+  revalidatePath("/");
+  revalidatePath(`/entri/${parsed.data.id}`);
+  return { updatedAt: data.updated_at };
 }

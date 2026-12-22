@@ -20,3 +20,8 @@ export function todayWIB(now: Date = new Date()): string {
 export function formatLongDateWIB(date: Date | string | number): string {
   return format(date, "EEEE, d MMMM yyyy", { in: wib, locale: id }).toLowerCase();
 }
+
+// chip waktu di editor: "rabu, 16 des · 16.40"
+export function formatEntryChipWIB(date: Date | string | number): string {
+  return format(date, "EEEE, d MMM · HH.mm", { in: wib, locale: id }).toLowerCase();
+}
