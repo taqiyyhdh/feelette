@@ -435,4 +435,4 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 | E2E | Playwright (viewport 390×844) | buat PIN → tulis → baca → hapus; kunci otomatis; ganti tema |
 | Aksesibilitas | `@axe-core/playwright` | semua halaman MVP, mode terang dan malam |
 
-Login Google tidak bisa diotomatisasi di E2E. Karena itu, **hanya di lingkungan lokal/test**, provider email + kata sandi diaktifkan dengan satu akun uji (`e2e@feelette.test`). Di produksi, provider ini selalu mati.
+Login Google tidak bisa diotomatisasi di E2E. Karena itu, **hanya di lingkungan lokal/test** (termasuk proyek cloud `feelette-dev`), provider email + kata sandi diaktifkan dengan satu akun uji (`e2e@feelette.test`, dibuat manual di dashboard dan ikut `ALLOWED_EMAILS` dev). Helper `tests/e2e/helpers/auth.ts` login dengan akun ini lalu memasang cookie sesi ke browser. Di produksi, provider ini selalu mati.

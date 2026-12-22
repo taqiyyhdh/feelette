@@ -1,0 +1,46 @@
+import type { BrowserContext } from "@playwright/test";
+import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { parsePublicEnv } from "@/lib/env";
+
+// akun fiktif khusus E2E, dibuat manual di dashboard feelette-dev (lihat .env.example)
+export const E2E_EMAIL = "e2e@feelette.test";
+
+// Masuk tanpa Google: login email/password di proses test, lalu pasang cookie sesi ke
+// browser. Klien dibuat di sini karena src/lib/supabase/server.ts memakai server-only dan
+// next/headers; createServerClient asli menjamin format cookie sama persis dengan aplikasi.
+export async function signIn(context: BrowserContext, baseURL: string | undefined) {
+  const password = process.env.E2E_PASSWORD;
+  if (!password) throw new Error("E2E_PASSWORD belum diisi di .env.local");
+  if (!baseURL) throw new Error("baseURL Playwright belum diatur");
+
+  const env = parsePublicEnv(process.env);
+  const jar = new Map<string, string>();
+  const supabase = createServerClient(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookies: {
+        getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+        setAll: (cookies) => {
+          for (const { name, value } of cookies) {
+            if (value) jar.set(name, value);
+            else jar.delete(name);
+          }
+        },
+      },
+    },
+  );
+
+  const credentials = { email: E2E_EMAIL, password };
+  let { error } = await supabase.auth.signInWithPassword(credentials);
+  // koneksi pertama ke Supabase kadang timeout di jaringan lokal; ulangi sekali
+  if (isAuthRetryableFetchError(error)) {
+    ({ error } = await supabase.auth.signInWithPassword(credentials));
+  }
+  // hanya kode galat: email dan password tidak boleh muncul di keluaran test
+  if (error) throw new Error(`login e2e gagal: ${error.code ?? error.name}`);
+  if (jar.size === 0) throw new Error("login e2e tidak menghasilkan cookie sesi");
+
+  await context.addCookies([...jar].map(([name, value]) => ({ name, value, url: baseURL })));
+}

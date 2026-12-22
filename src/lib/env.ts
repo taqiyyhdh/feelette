@@ -52,6 +52,8 @@ const serverSchema = z.object({
     z.string().startsWith("sb_secret_", { error: "harus secret key (sb_secret_...)" }).optional(),
   ),
   CRON_SECRET: z.preprocess(blankToUndefined, z.string().optional()),
+  // hanya dipakai Playwright (tests/e2e/helpers/auth.ts), tidak dibaca aplikasi
+  E2E_PASSWORD: z.preprocess(blankToUndefined, z.string().optional()),
   DEMO_ENABLED: z.preprocess(
     blankToUndefined,
     z

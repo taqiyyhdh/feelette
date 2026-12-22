@@ -86,7 +86,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **1.2** `feat(auth): callback oauth dan sesi supabase (AUTH-1)`
   - Kerjakan: `app/auth/callback/route.ts` (`exchangeCodeForSession`), `src/proxy.ts` untuk refresh sesi
   - Selesai bila: setelah memilih akun, cookie sesi terpasang dan diarahkan ke `/`
-- [ ] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`
+- [x] **1.3** `feat(auth): batasi akses dengan daftar email (AUTH-2)`
   - Kerjakan: cek `ALLOWED_EMAILS` di callback dan di `requireUser()`; pesan galat di `/masuk?galat=akses`; unit test fungsi `isAllowedEmail`
   - Selesai bila: akun Google lain ditolak dan sesinya dihapus
 - [ ] **1.4** `feat(auth): lindungi route aplikasi`
@@ -98,6 +98,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [ ] **1.6** `chore(auth): akun e2e lokal dan test alur masuk`
   - Kerjakan: provider email hanya di lokal, akun `e2e@feelette.test` di `seed.sql`, helper login Playwright
   - Selesai bila: E2E bisa login tanpa Google di lingkungan lokal
+  - Catatan: dikerjakan sebelum 1.4 (keputusan pemilik, 2026-12-22) karena test navigasi butuh login setelah route dilindungi. Dengan cloud `feelette-dev`, akun e2e dibuat manual di dashboard (bukan `seed.sql`) dan password-nya di `E2E_PASSWORD`
 
 **Fase selesai bila:** login Google berjalan, email lain ditolak, route terlindungi. **Setelah merge:** login sekali dengan akun pemilik, lalu matikan pendaftaran pengguna baru di Supabase.
 

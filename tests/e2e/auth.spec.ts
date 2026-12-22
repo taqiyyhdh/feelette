@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers/auth";
 
 test("halaman masuk menampilkan tombol google", async ({ page }) => {
   await page.goto("/masuk");
@@ -52,4 +53,13 @@ test("callback dengan code tidak sah kembali ke halaman masuk", async ({ page })
   // tanpa cookie verifier PKCE, pertukaran gagal sebelum ada request ke Supabase
   await page.goto("/auth/callback?code=palsu");
   await expect(page).toHaveURL("/masuk");
+});
+
+test("helper login memasang sesi e2e", async ({ page, context, baseURL }) => {
+  await signIn(context, baseURL);
+  await page.goto("/");
+
+  // sesi masih ada setelah proxy memperbaruinya; cookie bisa terpotong jadi .0, .1, ...
+  const cookies = await context.cookies();
+  expect(cookies.some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name))).toBe(true);
 });
