@@ -180,11 +180,18 @@
   --m-surface: var(--m-bg);
   --m-line: var(--line);
   --m-motif-fill: var(--m-tint);
+  /* halaman baca entri (langkah 3.6): latar halaman, kartu, dan kotak penyemangat */
+  --m-page: var(--m-bg);
+  --m-card: var(--m-tint);
+  --m-note: var(--m-bg);
 }
 [data-theme="dark"] [data-mood] {
   --m-surface: var(--card);
   --m-line: var(--m-accent);
   --m-motif-fill: var(--card);
+  --m-page: var(--page);
+  --m-card: var(--card);
+  --m-note: var(--soft);
 }
 
 /* aksen versi malam: aksen terang terlalu gelap di atas latar malam */

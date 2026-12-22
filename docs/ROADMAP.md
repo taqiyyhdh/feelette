@@ -152,7 +152,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.4** `feat(editor): simpan otomatis dan draf offline (ENT-6, ENT-7, ENT-8)`
   - Kerjakan: `updateEntry` dengan cek `updatedAt`, debounce 1,5 detik, status "tersimpan · HH.MM", draf `localStorage`, hitung kata
   - Selesai bila: mematikan jaringan lalu menyalakannya lagi tidak menghilangkan tulisan
-- [ ] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`
+- [x] **3.5** `feat(tags): panel pilih mood dan tag (MOOD-5)`
   - Kerjakan: `MoodSheet` (bottom sheet), `createTag`, `setEntryTags`, pilih dari editor dan beranda
   - Selesai bila: tag baru langsung bisa dipakai; maks. 10 tag per entri
 - [ ] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`

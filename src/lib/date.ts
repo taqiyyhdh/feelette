@@ -41,3 +41,8 @@ export function fromDateTimeInputWIB(value: string): string | null {
   const date = new Date(`${value}:00+07:00`);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
+
+// format bebas dalam WIB dengan nama hari/bulan Indonesia, huruf kecil ("16", "desember 2026")
+export function formatWIB(date: Date | string | number, pattern: string): string {
+  return format(date, pattern, { in: wib, locale: id }).toLowerCase();
+}

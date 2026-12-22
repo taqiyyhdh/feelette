@@ -393,6 +393,7 @@ Token mood tambahan (langkah 0.4):
 | `--m-surface` | terang `--m-bg` · malam `--card` | latar kartu bertema mood |
 | `--m-line` | terang `--line` · malam `--m-accent` | garis tepi kartu bertema mood |
 | `--m-motif-fill` | terang `--m-tint` · malam `--card` | isian motif di atas latar biasa |
+| `--m-page` / `--m-card` / `--m-note` | terang `--m-bg` / `--m-tint` / `--m-bg` · malam `--page` / `--card` / `--soft` | halaman baca entri: latar halaman, kartu & tombol, kotak penyemangat (langkah 3.6) |
 
 \* Tidak ada di mockup; diturunkan dari `--m-bg` dicampur ±70% putih, sama seperti mood lain.
 

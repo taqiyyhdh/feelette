@@ -49,3 +49,29 @@ export async function getEntry(id: string) {
 }
 
 export type EntryDetail = NonNullable<Awaited<ReturnType<typeof getEntry>>>;
+
+// VIEW-6: entri sebelum dan sesudah berdasarkan entry_at, untuk navigasi di halaman baca
+export async function getEntryNeighbors(entryAt: string) {
+  const { supabase } = await requireUnlockedUser();
+  const columns = "id, title, mood, entry_at";
+  const [prev, next] = await Promise.all([
+    supabase
+      .from("entries")
+      .select(columns)
+      .lt("entry_at", entryAt)
+      .order("entry_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("entries")
+      .select(columns)
+      .gt("entry_at", entryAt)
+      .order("entry_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+  if (prev.error || next.error) throw new Error("gagal memuat entri sekitar");
+  return { prev: prev.data, next: next.data };
+}
+
+export type EntryNeighbor = NonNullable<Awaited<ReturnType<typeof getEntryNeighbors>>["prev"]>;

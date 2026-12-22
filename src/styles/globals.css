@@ -50,6 +50,8 @@
   --color-mood-surface: var(--m-surface);
   --color-mood-line: var(--m-line);
   --color-mood-motif-fill: var(--m-motif-fill);
+  --color-mood-card: var(--m-card);
+  --color-mood-note: var(--m-note);
 
   --font-hand: var(--font-gochi), cursive;
   --font-serif: var(--font-fraunces), Georgia, serif;
@@ -59,6 +61,14 @@
 /* latar halaman: titik putih (terang) atau bintang (malam) di atas --page */
 @utility bg-paper {
   background-color: var(--page);
+  background-image: var(--page-pattern);
+  background-size: var(--page-pattern-size);
+  background-position: var(--page-pattern-position);
+}
+
+/* latar halaman baca entri: pastel mood (terang) atau --page (malam), dengan pola halaman */
+@utility bg-mood-paper {
+  background-color: var(--m-page);
   background-image: var(--page-pattern);
   background-size: var(--page-pattern-size);
   background-position: var(--page-pattern-position);

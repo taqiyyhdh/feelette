@@ -87,12 +87,11 @@ export function EditorScreen({ entry, allTags }: { entry: EntryDetail; allTags: 
   }
 
   // "selesai" hanya pergi bila semua sudah tersimpan; "kembali" selalu pergi (draf aman)
-  async function leave(requireSaved: boolean) {
+  async function leave(requireSaved: boolean, href: string) {
     setLeaving(true);
     const saved = await flush();
     if (requireSaved && !saved) return setLeaving(false);
-    // sementara ke beranda; halaman baca entri dibuat di langkah 3.6
-    router.push("/");
+    router.push(href);
   }
 
   return (
@@ -101,7 +100,7 @@ export function EditorScreen({ entry, allTags }: { entry: EntryDetail; allTags: 
         <button
           type="button"
           aria-label="kembali ke beranda"
-          onClick={() => leave(false)}
+          onClick={() => leave(false, "/")}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line bg-card text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-line"
         >
           <svg
@@ -123,7 +122,7 @@ export function EditorScreen({ entry, allTags }: { entry: EntryDetail; allTags: 
         </div>
         <button
           type="button"
-          onClick={() => leave(true)}
+          onClick={() => leave(true, `/entri/${entry.id}`)}
           disabled={leaving || status.kind === "conflict"}
           className={cx(buttonClasses({ size: "md" }), "h-10 px-[18px] text-[19px]")}
         >
