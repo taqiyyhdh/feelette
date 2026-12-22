@@ -158,7 +158,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **3.6** `feat(entries): halaman baca entri bertema mood (MOOD-3, VIEW-6)`
   - Kerjakan: `/entri/[id]` dengan `data-mood`, catatan penyemangat per grup mood, navigasi sebelumnya/berikutnya
   - Selesai bila: 9 mood tampil sesuai SYSTEM_DESIGN §6 di mode terang dan malam
-- [ ] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`
+- [x] **3.7** `feat(entries): dialog hapus entri permanen (ENT-9)`
   - Kerjakan: `DeleteDialog`, `deleteEntry`
   - Selesai bila: setelah dihapus, diarahkan ke `/arsip` dan entri tidak bisa dibuka (404)
 - [ ] **3.8** `test(e2e): alur tulis baca hapus`
