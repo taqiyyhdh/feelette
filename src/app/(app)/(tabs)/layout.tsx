@@ -65,7 +65,7 @@ const NAV_ITEMS: BottomNavItem[] = [
 // 4 layar tab: isi bergulir di antara dua garis jahitan, navigasi selalu terlihat
 export default function TabsLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-[calc(100dvh-var(--demo-banner-h,0px))] flex-col">
       <Stitch className="mx-4 mt-11" />
       <main className="flex-1 overflow-y-auto px-5 pt-3 pb-4">{children}</main>
       <Stitch className="mx-4 mt-3.5" />

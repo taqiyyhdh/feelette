@@ -161,6 +161,7 @@ grant select, insert, update, delete on table entries, tags, entry_tags to authe
 | `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
+| `cleanup_demo_users()` | `security definer` | Fase 7 (DEMO-5): menghapus `auth.users` anonim berumur > 3 hari (data ikut terhapus lewat `on delete cascade`), mengembalikan jumlah yang dihapus. `execute` dicabut dari `public`, `anon`, `authenticated`; hanya dijalankan `pg_cron` (job `cleanup-demo-users`, `0 19 * * *` UTC = 02.00 WIB) |
 | `calendar_month(month date)` | `security invoker` | `date_key, mood, entry_id` entri terakhir per hari (id untuk membuka entri saat tanggal diketuk) |
 | `monthly_recap(month date)` | `security invoker` | satu baris `(total, mood_counts jsonb, top_tags jsonb, date_keys date[])`: jumlah entri, jumlah per mood, 3 tag teratas `[{name, count}]`, daftar `date_key` unik untuk streak. Grup positif/netral/berat dihitung di TS dari `mood_counts` (`MOOD_GROUP`) |
 
@@ -318,7 +319,7 @@ profiles.mood_theme && halaman entri         ─► <div data-mood="cemas">
          └─► server action: seedDemo() dengan sesi tamu (tunduk RLS)
                — profil is_demo=true, PIN 2468 lewat set_pin, ±20 entri contoh
                └─► /kunci (PIN demo ditampilkan)
-pg_cron harian ─► cleanup_demo_users() ─► hapus auth user anonim berumur > 3 hari
+pg_cron 02.00 WIB ─► cleanup_demo_users() ─► hapus auth user anonim berumur > 3 hari
                                           (data ikut terhapus lewat on delete cascade)
 ```
 
@@ -326,6 +327,7 @@ pg_cron harian ─► cleanup_demo_users() ─► hapus auth user anonim berumur
 - `seedDemo()` (`features/demo/actions.ts`) hanya untuk tamu, dan dilewati bila `has_pin()` sudah `true`. `insertDemoData()` (`features/demo/seed.ts`) menghapus dulu entri dan tag milik tamu itu (sisa seed yang gagal; tamu tanpa PIN belum pernah bisa membuka diary), lalu menulis tag, entri, `entry_tags`, `is_demo`, dan terakhir `set_pin`. Karena itu `has_pin() = true` berarti seed sudah lengkap. Entri dibentuk lewat `toEntryInsert` yang sama dengan `createEntry`; satu entri selalu "hari ini" supaya rekap bulan berjalan tidak kosong.
 - Semua pengecekan tamu memakai `is_anonymous` dari JWT. Kolom `profiles.is_demo` hanya penanda data, karena kolom profil bisa diubah pemiliknya sendiri.
 - `cleanup_demo_users()` bukan fungsi API: `execute` dicabut dari `public`, `anon`, dan `authenticated`, dan hanya dijalankan jadwal `pg_cron`.
+- `DemoBanner` ("mode demo · data akan dihapus otomatis") dirender layout `(app)` dan `/kunci` bila `requireUser().user.isGuest`, jadi tampil di semua halaman tamu.
 - Pembatasan untuk tamu: ekspor dimatikan (tombol disembunyikan dan `/api/export` menolak), "lupa PIN" disembunyikan (tamu tidak punya akun Google untuk masuk ulang) dan diganti teks PIN demo di `/kunci`. Tanpa CAPTCHA dan tanpa batas jumlah entri (lihat PRD §5.6).
 
 ---

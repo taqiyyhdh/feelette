@@ -46,12 +46,11 @@ const serverSchema = z.object({
     blankToUndefined,
     z.string(required("harus teks")).min(32, { error: "minimal 32 karakter acak" }),
   ),
-  // hanya dibutuhkan klien admin (cron fase 7 dan skrip); diperiksa saat klien dibuat
+  // hanya dibutuhkan klien admin (skrip); diperiksa saat klien dibuat
   SUPABASE_SECRET_KEY: z.preprocess(
     blankToUndefined,
     z.string().startsWith("sb_secret_", { error: "harus secret key (sb_secret_...)" }).optional(),
   ),
-  CRON_SECRET: z.preprocess(blankToUndefined, z.string().optional()),
   // hanya dipakai Playwright (tests/e2e/helpers/auth.ts), tidak dibaca aplikasi
   E2E_PASSWORD: z.preprocess(blankToUndefined, z.string().optional()),
   DEMO_ENABLED: z.preprocess(

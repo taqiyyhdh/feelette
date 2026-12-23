@@ -87,13 +87,23 @@ export default async function SettingsPage({ searchParams }: PageProps<"/pengatu
 
       <SettingsSection id="pengaturan-akun" title="akun">
         <div className={SETTING_ROW}>
-          <SettingText label="akun google" description={user.email} />
+          {user.isGuest ? (
+            <SettingText
+              label="akun demo"
+              description="data contoh, dihapus otomatis setelah 3 hari"
+            />
+          ) : (
+            <SettingText label="akun google" description={user.email} />
+          )}
         </div>
-        {/* SET-4: <a> biasa (bukan Link) supaya berkas diunduh, bukan dinavigasi */}
-        <a href="/api/export" download className={SETTING_ROW}>
-          <SettingText label="ekspor diary" description="unduh semua entri" />
-          <SettingValue>JSON</SettingValue>
-        </a>
+        {/* SET-4: <a> biasa (bukan Link) supaya berkas diunduh, bukan dinavigasi.
+            Tidak untuk tamu (DEMO-3); /api/export juga menolaknya */}
+        {!user.isGuest && (
+          <a href="/api/export" download className={SETTING_ROW}>
+            <SettingText label="ekspor diary" description="unduh semua entri" />
+            <SettingValue>JSON</SettingValue>
+          </a>
+        )}
         <SignOutButton />
       </SettingsSection>
     </div>

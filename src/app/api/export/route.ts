@@ -2,10 +2,20 @@ import { NextResponse } from "next/server";
 import { buildExport, exportFileName } from "@/features/export/format";
 import { getExportRows } from "@/features/export/queries";
 import { todayWIB } from "@/lib/date";
+import { requireUser } from "@/lib/session";
 
 // SET-4: unduh semua entri sebagai JSON. Sesi dan PIN dijaga proxy dan requireUnlockedUser
 // (di getExportRows). Isi diary tidak pernah ditulis ke log
 export async function GET() {
+  // DEMO-3: ekspor tidak tersedia untuk tamu; tombolnya juga disembunyikan di pengaturan
+  const { user } = await requireUser();
+  if (user.isGuest) {
+    return NextResponse.json(
+      { error: "ekspor tidak tersedia di mode demo." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const rows = await getExportRows();
   if (!rows) {
     return NextResponse.json(

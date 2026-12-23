@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { DemoBanner } from "@/features/demo/components/DemoBanner";
 import { DEMO_PIN } from "@/features/demo/seed";
 import { UnlockForm } from "@/features/pin/components/UnlockForm";
 import { safeNextPath } from "@/lib/safe-path";
@@ -14,5 +15,10 @@ export default async function LockPage({ searchParams }: PageProps<"/kunci">) {
 
   const { next } = await searchParams;
   // DEMO-3: tamu melihat PIN demo dan tidak punya "lupa PIN" (tidak ada akun Google untuk masuk ulang)
-  return <UnlockForm next={safeNextPath(next)} demoPin={user.isGuest ? DEMO_PIN : undefined} />;
+  return (
+    <>
+      {user.isGuest && <DemoBanner />}
+      <UnlockForm next={safeNextPath(next)} demoPin={user.isGuest ? DEMO_PIN : undefined} />
+    </>
+  );
 }

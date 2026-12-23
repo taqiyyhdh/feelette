@@ -260,7 +260,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`
   - Kerjakan: `features/demo/seed.ts` (±20 entri, 9 mood, 2 bulan terakhir, beberapa tag, satu entri "setahun lalu") ditulis dengan sesi tamu sendiri (tunduk RLS, tanpa secret key); PIN `2468` lewat `set_pin` dan ditampilkan di `/kunci`; "lupa PIN" disembunyikan untuk tamu
   - Selesai bila: kalender dan rekap tamu langsung terisi
-- [ ] **7.3** `feat(demo): spanduk, pembatasan, dan pembersihan tamu (DEMO-4, DEMO-5)`
+- [x] **7.3** `feat(demo): spanduk, pembatasan, dan pembersihan tamu (DEMO-4, DEMO-5)`
   - Kerjakan: `DemoBanner` di semua halaman tamu; ekspor dimatikan untuk tamu (tombol disembunyikan dan `/api/export` menolak); migrasi fungsi `cleanup_demo_users()` (tidak bisa dipanggil klien) yang menghapus auth user anonim > 3 hari, dijadwalkan harian dengan `pg_cron`; `CRON_SECRET` dihapus dari `.env.example` dan `env.ts`; test pgTAP pembersihan
   - Selesai bila: spanduk tampil di semua halaman tamu, dan tamu > 3 hari terhapus beserta datanya (dibuktikan test pgTAP)
 - [ ] **7.4** `test(demo): tamu tidak bisa mengakses data pemilik (DEMO-6)`
