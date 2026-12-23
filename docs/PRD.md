@@ -152,11 +152,13 @@ Kode ID dipakai di ROADMAP, issue GitHub, dan pesan commit.
 ### 5.6 Mode demo (DEMO, fase 7)
 
 - **DEMO-1 (S)** Halaman masuk menampilkan tombol **"coba demo"** di bawah tombol Google.
-- **DEMO-2 (S)** Tombol demo membuat sesi tamu (Supabase anonymous sign-in) dan mengisi ±20 entri contoh dengan berbagai mood selama 2 bulan terakhir.
+- **DEMO-2 (S)** Tombol demo membuat sesi tamu (Supabase anonymous sign-in, dibatasi bawaan Supabase per alamat IP) dan mengisi ±20 entri contoh dengan berbagai mood selama 2 bulan terakhir.
 - **DEMO-3 (S)** Tamu bisa mencoba semua fitur, kecuali ekspor. PIN demo sudah terisi (`2468`) dan ditampilkan di layar kunci.
 - **DEMO-4 (S)** Spanduk kecil "mode demo · data akan dihapus otomatis" tampil di setiap halaman.
-- **DEMO-5 (S)** Akun tamu beserta datanya dihapus otomatis setelah 3 hari.
+- **DEMO-5 (S)** Akun tamu beserta datanya dihapus otomatis setelah 3 hari (jadwal harian di database).
 - **DEMO-6 (S)** Tamu tidak pernah bisa membaca data pemilik (dijamin oleh RLS).
+
+Mode demo sengaja dibuat sederhana: tanpa CAPTCHA dan tanpa batas jumlah entri per tamu. Pembuatan akun tamu sudah dibatasi Supabase, dan akun tamu terhapus dalam 3 hari. CAPTCHA ditambahkan bila ada penyalahgunaan.
 
 ---
 

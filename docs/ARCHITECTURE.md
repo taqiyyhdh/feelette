@@ -65,8 +65,7 @@ feelette/
 │  │  ├─ auth/callback/route.ts
 │  │  ├─ api/
 │  │  │  ├─ health/route.ts
-│  │  │  ├─ export/route.ts            # (S)
-│  │  │  └─ cron/cleanup-demo/route.ts # (fase 7)
+│  │  │  └─ export/route.ts   # (S)
 │  │  ├─ layout.tsx            # <html data-theme>, font, metadata PWA
 │  │  ├─ error.tsx
 │  │  └─ not-found.tsx
@@ -194,7 +193,6 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 | `NEXT_PUBLIC_SITE_URL` | klien + server | ya | mis. `https://feelette.vercel.app`, untuk `redirectTo` OAuth |
 | `ALLOWED_EMAILS` | server | ya | daftar email dipisah koma, mis. `kamu@gmail.com` (disimpan huruf kecil) |
 | `PIN_COOKIE_SECRET` | server | ya | minimal 32 karakter acak, untuk tanda tangan `fl_unlock` |
-| `CRON_SECRET` | server | tidak (fase 7) | melindungi `/api/cron/*` |
 | `E2E_PASSWORD` | proses Playwright | hanya dev & CI | password akun fiktif `e2e@feelette.test`; tidak dibaca aplikasi, jangan diisi di produksi |
 | `DEMO_ENABLED` | server | tidak, bawaan `false` | (fase 7) `true` untuk menampilkan tombol "coba demo"; dibaca di server saat merender `/masuk` |
 
@@ -241,7 +239,7 @@ branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit)
 | Backup | ekspor JSON dari aplikasi + `supabase db dump` mingguan ke penyimpanan pribadi |
 | Log | Vercel Logs + Supabase Logs; isi entri tidak pernah dilog |
 | Proyek dijeda | Jika tidak dipakai lebih dari seminggu, aktifkan lagi dari dashboard Supabase |
-| Cron | (fase 7) Vercel Cron harian ke `/api/cron/cleanup-demo` |
+| Cron | (fase 7) `pg_cron` harian di Supabase menjalankan `cleanup_demo_users()` |
 
 ---
 
