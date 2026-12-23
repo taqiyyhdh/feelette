@@ -98,10 +98,10 @@ select throws_ok(
      where id = 'bbbbbbbb-0000-0000-0000-000000000001' $$,
   '42501', null, 'B tidak bisa memindahkan entrinya ke A');
 
--- DELETE data A
-select is_empty(
-  $$ delete from public.profiles where user_id = '11111111-1111-1111-1111-111111111111' returning user_id $$,
-  'B tidak bisa menghapus profil A');
+-- DELETE data A (profil tidak pernah dihapus aplikasi, jadi authenticated tanpa hak delete)
+select throws_ok(
+  $$ delete from public.profiles where user_id = '11111111-1111-1111-1111-111111111111' $$,
+  '42501', null, 'B tidak bisa menghapus profil A');
 select is_empty(
   $$ delete from public.entries where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning id $$,
   'B tidak bisa menghapus entri A');
@@ -118,8 +118,9 @@ reset role;
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
-select is((select count(*) from public.entries), 0::bigint, 'anon tidak bisa membaca entri');
-select is((select count(*) from public.tags), 0::bigint, 'anon tidak bisa membaca tag');
+-- anon tidak punya hak tabel sama sekali (migrasi grant_table_privileges): ditolak, bukan hasil kosong
+select throws_ok($$ select count(*) from public.entries $$, '42501', null, 'anon tidak bisa membaca entri');
+select throws_ok($$ select count(*) from public.tags $$, '42501', null, 'anon tidak bisa membaca tag');
 
 -- ---------- data A tetap utuh ----------
 
