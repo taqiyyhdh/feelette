@@ -225,10 +225,11 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 ### 7.3 Alur rilis
 
 ```
-branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit, e2e)
+branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit)
       └─► merge ke main ─► supabase db push (migrasi ke produksi) ─► Vercel deploy produksi
 ```
 
+- CI (`.github/workflows/ci.yml`) berjalan di setiap PR dan push ke `main`: `npm ci` → lint → typecheck → unit test. Env wajib diisi nilai fiktif di workflow karena tidak ada langkah yang menghubungi Supabase. E2E dan `test:db` dijalankan lokal ke `feelette-dev` sebelum PR, karena butuh rahasia dev dan mengubah data uji bersama.
 - Migrasi dijalankan **sebelum** deploy kode yang membutuhkannya. Migrasi harus kompatibel ke belakang (tambah kolom dulu, hapus belakangan).
 - `supabase db push` bisa dijalankan manual dari laptop (`--remote=<ref-produksi>`), atau lewat GitHub Actions dengan `SUPABASE_ACCESS_TOKEN`. Akun Supabase dev dan produksi boleh terpisah: CLI sehari-hari login ke akun dev, dan ganti login sementara hanya saat push ke produksi.
 - Smoke test setelah deploy: masuk, pastikan beranda tampil, lalu buat dan buka satu entri.
