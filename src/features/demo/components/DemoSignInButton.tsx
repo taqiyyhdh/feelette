@@ -1,14 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { seedDemo } from "../actions";
 
 // DEMO-1. signInAnonymously dipanggil dari browser, bukan Server Action, supaya batas
 // login tamu per IP dari Supabase berlaku per pengunjung (SYSTEM_DESIGN §4.5)
 export function DemoSignInButton() {
-  const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -28,10 +27,10 @@ export function DemoSignInButton() {
     try {
       const { error } = await createClient().auth.signInAnonymously();
       if (!error) {
-        // cookie sesi sudah ditulis klien browser, jadi request berikutnya membawanya.
-        // /kunci sendiri mengarahkan ke /pin/buat bila tamu belum punya PIN
-        router.replace("/kunci");
-        return;
+        // cookie sesi sudah ditulis klien browser, jadi action ikut membawanya.
+        // berhasil = redirect ke /kunci; hasil hanya kembali saat gagal
+        const result = await seedDemo();
+        if (!result?.error) return;
       }
     } catch {
       // isi error tidak ditampilkan atau dicatat (AGENTS aturan 4)

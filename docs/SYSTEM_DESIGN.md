@@ -323,9 +323,10 @@ pg_cron harian ─► cleanup_demo_users() ─► hapus auth user anonim berumur
 ```
 
 - `signInAnonymously` dipanggil dari browser, bukan dari server, supaya batas login tamu per IP dari Supabase berlaku per pengunjung, bukan per server Vercel.
+- `seedDemo()` (`features/demo/actions.ts`) hanya untuk tamu, dan dilewati bila `has_pin()` sudah `true`. `insertDemoData()` (`features/demo/seed.ts`) menghapus dulu entri dan tag milik tamu itu (sisa seed yang gagal; tamu tanpa PIN belum pernah bisa membuka diary), lalu menulis tag, entri, `entry_tags`, `is_demo`, dan terakhir `set_pin`. Karena itu `has_pin() = true` berarti seed sudah lengkap. Entri dibentuk lewat `toEntryInsert` yang sama dengan `createEntry`; satu entri selalu "hari ini" supaya rekap bulan berjalan tidak kosong.
 - Semua pengecekan tamu memakai `is_anonymous` dari JWT. Kolom `profiles.is_demo` hanya penanda data, karena kolom profil bisa diubah pemiliknya sendiri.
 - `cleanup_demo_users()` bukan fungsi API: `execute` dicabut dari `public`, `anon`, dan `authenticated`, dan hanya dijalankan jadwal `pg_cron`.
-- Pembatasan untuk tamu: ekspor dimatikan (tombol disembunyikan dan `/api/export` menolak), "lupa PIN" disembunyikan. Tanpa CAPTCHA dan tanpa batas jumlah entri (lihat PRD §5.6).
+- Pembatasan untuk tamu: ekspor dimatikan (tombol disembunyikan dan `/api/export` menolak), "lupa PIN" disembunyikan (tamu tidak punya akun Google untuk masuk ulang) dan diganti teks PIN demo di `/kunci`. Tanpa CAPTCHA dan tanpa batas jumlah entri (lihat PRD §5.6).
 
 ---
 

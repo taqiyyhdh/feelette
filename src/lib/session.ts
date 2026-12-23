@@ -30,7 +30,9 @@ export async function requireUser() {
     redirect("/masuk?galat=akses");
   }
 
-  return { supabase, user: { id: claims.sub, email: claims.email } };
+  // tamu demo (DEMO-1): selalu dari JWT, bukan profiles.is_demo yang bisa diubah pemiliknya
+  const isGuest = claims.is_anonymous === true;
+  return { supabase, user: { id: claims.sub, email: claims.email, isGuest } };
 }
 
 // AGENTS aturan 2: Server Action yang menyentuh isi diary wajib diary sudah dibuka dengan PIN.

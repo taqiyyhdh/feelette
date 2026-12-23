@@ -257,7 +257,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **7.1** `feat(demo): tombol coba demo dan login tamu (DEMO-1)`
   - Kerjakan: tombol di `/masuk` (muncul jika `DEMO_ENABLED`); `signInAnonymously` dipanggil dari browser supaya batas per IP berlaku per pengunjung; tamu (`is_anonymous` di JWT) dikecualikan dari cek `ALLOWED_EMAILS` di `/auth/callback`, `proxy.ts`, dan `requireUser()`, hanya selama `DEMO_ENABLED`
   - Selesai bila: klik "coba demo" membuat sesi tamu; dengan `DEMO_ENABLED=false` sesi tamu ditolak
-- [ ] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`
+- [x] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`
   - Kerjakan: `features/demo/seed.ts` (±20 entri, 9 mood, 2 bulan terakhir, beberapa tag, satu entri "setahun lalu") ditulis dengan sesi tamu sendiri (tunduk RLS, tanpa secret key); PIN `2468` lewat `set_pin` dan ditampilkan di `/kunci`; "lupa PIN" disembunyikan untuk tamu
   - Selesai bila: kalender dan rekap tamu langsung terisi
 - [ ] **7.3** `feat(demo): spanduk, pembatasan, dan pembersihan tamu (DEMO-4, DEMO-5)`
