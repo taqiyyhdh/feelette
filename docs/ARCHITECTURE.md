@@ -216,21 +216,23 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 
 ### 7.2 Setup sekali di awal
 
-1. **Supabase:** buat proyek di region Singapore → aktifkan provider **Google** (isi Client ID & Secret dari Google Cloud Console) → di *URL Configuration* isi *Site URL* dan *Redirect URLs* (`http://localhost:3000/auth/callback`, URL Vercel `/auth/callback`).
-2. **Google Cloud Console:** buat OAuth Client (Web application) → *Authorized redirect URI* = `https://<project>.supabase.co/auth/v1/callback`. Cukup scope `email` dan `profile`.
-3. **Vercel:** impor repo GitHub → isi env (§6) untuk Production dan Preview → set region fungsi `sin1` di `vercel.json`.
-4. Login pertama kali dengan akun pemilik → lalu **matikan pendaftaran pengguna baru** di Supabase Auth.
+1. **Supabase:** buat proyek di region Singapore → aktifkan provider **Google** (isi Client ID & Secret dari Google Cloud Console) → **matikan provider Email** di produksi (aktif secara bawaan) → di *URL Configuration* isi *Site URL* (URL Vercel, bukan `localhost`) dan *Redirect URLs* (`<URL Vercel>/auth/callback`; di dev: `http://localhost:3000/auth/callback`). Bila *Site URL* masih bawaan, login berakhir di `localhost:3000/?code=...`.
+2. **Google Cloud Console:** buat OAuth Client (Web application) → *Authorized redirect URI* = `https://<project>.supabase.co/auth/v1/callback`. Satu client boleh dipakai dev dan produksi (dua redirect URI). Cukup scope `email` dan `profile`.
+3. **Migrasi:** `npx supabase db push --remote=<ref-produksi>`. Hak tabel ditulis eksplisit di migrasi, jadi tidak bergantung pada pengaturan *auto expose new tables* proyek.
+4. **Vercel:** impor repo GitHub → isi env (§6) untuk Production (nilai produksi) dan Preview (nilai `feelette-dev`; tanpa env, build gagal di `validateEnv`) → region fungsi `sin1` dari `vercel.json`. Variabel `NEXT_PUBLIC_*` bertipe **Config**, sisanya **Secret**. `NEXT_PUBLIC_*` ditanam saat build, jadi setelah mengubahnya wajib *Redeploy*.
+5. Login pertama kali dengan akun pemilik (pendaftaran masih harus aktif) → lalu **matikan pendaftaran pengguna baru** di Supabase Auth.
 
 ### 7.3 Alur rilis
 
 ```
-branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit, e2e)
+branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit)
       └─► merge ke main ─► supabase db push (migrasi ke produksi) ─► Vercel deploy produksi
 ```
 
+- CI (`.github/workflows/ci.yml`) berjalan di setiap PR dan push ke `main`: `npm ci` → lint → typecheck → unit test. Env wajib diisi nilai fiktif di workflow karena tidak ada langkah yang menghubungi Supabase. E2E dan `test:db` dijalankan lokal ke `feelette-dev` sebelum PR, karena butuh rahasia dev dan mengubah data uji bersama.
 - Migrasi dijalankan **sebelum** deploy kode yang membutuhkannya. Migrasi harus kompatibel ke belakang (tambah kolom dulu, hapus belakangan).
-- `supabase db push` bisa dijalankan manual dari laptop, atau lewat GitHub Actions dengan `SUPABASE_ACCESS_TOKEN`.
-- Smoke test setelah deploy: buka `/api/health`, lalu login dan buka satu entri.
+- `supabase db push` bisa dijalankan manual dari laptop (`--remote=<ref-produksi>`), atau lewat GitHub Actions dengan `SUPABASE_ACCESS_TOKEN`. Akun Supabase dev dan produksi boleh terpisah: CLI sehari-hari login ke akun dev, dan ganti login sementara hanya saat push ke produksi.
+- Smoke test setelah deploy: masuk, pastikan beranda tampil, lalu buat dan buka satu entri.
 
 ### 7.4 Operasional
 

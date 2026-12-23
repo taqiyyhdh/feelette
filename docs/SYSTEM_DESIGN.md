@@ -144,6 +144,12 @@ create policy "own entry_tags" on entry_tags
     exists (select 1 from entries e where e.id = entry_id and e.user_id = auth.uid())
     and exists (select 1 from tags t where t.id = tag_id and t.user_id = auth.uid())
   );
+
+-- hak tabel ditulis eksplisit: proyek baru bisa dibuat tanpa "auto expose new tables",
+-- sehingga tanpa grant, authenticated ditolak meski policy mengizinkan
+revoke all on table profiles, entries, tags, entry_tags from anon, authenticated;
+grant select, update on table profiles to authenticated;
+grant select, insert, update, delete on table entries, tags, entry_tags to authenticated;
 ```
 
 ### 2.4 Fungsi SQL

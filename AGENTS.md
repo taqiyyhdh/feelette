@@ -116,7 +116,7 @@ Gunakan istilah ini secara konsisten di seluruh antarmuka:
 
 ## Aturan wajib (keamanan & privasi)
 
-1. **Setiap tabel baru wajib RLS + policy di migrasi yang sama** dengan pembuatan tabelnya. Test pgTAP yang membuktikan pengguna lain tidak bisa mengaksesnya boleh di commit terpisah, tapi harus lulus sebelum tabel dipakai kode aplikasi.
+1. **Setiap tabel baru wajib RLS + policy + `grant` eksplisit untuk `authenticated` di migrasi yang sama** dengan pembuatan tabelnya. Jangan bergantung pada pengaturan "auto expose new tables" proyek Supabase (produksi tidak memakainya). Test pgTAP yang membuktikan pengguna lain tidak bisa mengaksesnya boleh di commit terpisah, tapi harus lulus sebelum tabel dipakai kode aplikasi.
 2. Server Action selalu dimulai dengan `requireUnlockedUser()` (atau `requireUser()` untuk action PIN), lalu memvalidasi input dengan Zod.
 3. **Jangan pernah mengirim `user_id` dari klien.** Kolom ini diisi `auth.uid()` di database.
 4. **Jangan mencatat isi entri, judul, query pencarian, PIN, token, atau email** ke log, pesan error, URL, atau analytics.
