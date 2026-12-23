@@ -216,9 +216,10 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
   - Kerjakan: `@axe-core/playwright` di semua halaman (terang & malam), perbaiki temuan, `aria-label` tombol ikon
   - Selesai bila: 0 pelanggaran serius; Lighthouse Accessibility ≥ 90
-- [ ] **5.6** `perf: optimasi performa halaman`
+- [x] **5.6** `perf: optimasi performa halaman`
   - Kerjakan: cek bundle, lazy-load editor, `loading.tsx` bertema
   - Selesai bila: Lighthouse Performance (mobile) ≥ 90
+  - Catatan (2026-12-23): 9 dari 10 halaman ≥ 90 (median 3 run, build produksi): masuk 93, beranda 94, kalender 95, rekap 98, setahun lalu 94, arsip 92, pengaturan 96, ganti PIN 98, baca entri 92. **Pengecualian: edit entri 89**, karena layar editor menunggu modul TipTap (±133 KB gzip). Target tidak diubah; pengecualian diterima pemilik.
 
 **Fase selesai bila:** semua kebutuhan **M** di PRD terpenuhi.
 
