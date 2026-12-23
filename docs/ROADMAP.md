@@ -263,7 +263,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **7.3** `feat(demo): spanduk, pembatasan, dan pembersihan tamu (DEMO-4, DEMO-5)`
   - Kerjakan: `DemoBanner` di semua halaman tamu; ekspor dimatikan untuk tamu (tombol disembunyikan dan `/api/export` menolak); migrasi fungsi `cleanup_demo_users()` (tidak bisa dipanggil klien) yang menghapus auth user anonim > 3 hari, dijadwalkan harian dengan `pg_cron`; `CRON_SECRET` dihapus dari `.env.example` dan `env.ts`; test pgTAP pembersihan
   - Selesai bila: spanduk tampil di semua halaman tamu, dan tamu > 3 hari terhapus beserta datanya (dibuktikan test pgTAP)
-- [ ] **7.4** `test(demo): tamu tidak bisa mengakses data pemilik (DEMO-6)`
+- [x] **7.4** `test(demo): tamu tidak bisa mengakses data pemilik (DEMO-6)`
   - Kerjakan: test pgTAP + E2E sesi tamu (masuk → kunci → beranda berisi data contoh, ekspor tidak ada); tautan "coba demo" di README
   - Selesai bila: test lulus dan README menampilkan tautan "coba demo"
 

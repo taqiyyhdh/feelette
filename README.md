@@ -4,6 +4,7 @@
 
 [![CI](https://github.com/taqiyyhdh/feelette/actions/workflows/ci.yml/badge.svg)](https://github.com/taqiyyhdh/feelette/actions/workflows/ci.yml)
 · live: [feelette.vercel.app](https://feelette.vercel.app)
+· **[coba demo](https://feelette.vercel.app/masuk)** tanpa akun
 
 <p align="center">
   <img src="docs/media/writing-flow.gif" width="300" alt="alur menulis: pilih mood, pilih tag, tulis entri, lalu baca entri dengan tema mood bersyukur" />
@@ -15,7 +16,7 @@ feelette (_feel_ + _palette_, dibaca "fii-LET") adalah aplikasi diary harian ber
 
 Aplikasi ini dipakai satu orang (pemiliknya) dan sekaligus menjadi proyek portofolio fullstack. Karena itu, yang dijaga bukan hanya fitur, tapi juga privasi, kerapian kode, test, dan dokumentasi.
 
-> **Catatan:** versi live hanya bisa dimasuki email yang terdaftar di daftar izin. Mode demo untuk tamu direncanakan setelah rilis v1 (fase 7 di [ROADMAP](docs/ROADMAP.md)).
+> **Coba tanpa akun:** buka [feelette.vercel.app/masuk](https://feelette.vercel.app/masuk) lalu ketuk **coba demo**. Kamu masuk sebagai tamu dengan ±20 entri contoh fiktif dan PIN demo `2468` (tertulis di layar kunci). Semua fitur bisa dicoba kecuali ekspor, dan akun tamu beserta datanya dihapus otomatis setelah 3 hari. Akun Google hanya untuk email yang terdaftar di daftar izin.
 
 ## Tangkapan layar
 
@@ -140,7 +141,8 @@ Test E2E masuk lewat email dan password akun fiktif, bukan Google. Karena itu, *
 2. Di Supabase → Authentication → Sign In / Providers, pastikan provider **Email** aktif.
 3. Authentication → Users → _Add user_: email `e2e@feelette.test`, isi password, lalu centang _Auto Confirm User_.
 4. Di `.env.local`, isi `E2E_PASSWORD` dengan password itu, lalu tambahkan `e2e@feelette.test` ke `ALLOWED_EMAILS`.
-5. Jalankan `npm run test:e2e`. Test akan menghapus dan mengisi ulang data akun e2e ini.
+5. Untuk test mode demo, nyalakan juga _Allow anonymous sign-ins_ dan _Allow new users to sign up_ di Authentication → Sign In / Providers. Akun Google di luar `ALLOWED_EMAILS` tetap ditolak aplikasi.
+6. Jalankan `npm run test:e2e`. Test akan menghapus dan mengisi ulang data akun e2e ini, dan membuat akun tamu demo (dihapus otomatis setelah 3 hari). Playwright menyalakan server dengan `DEMO_ENABLED=true`; bila `npm run dev` sudah jalan sendiri, server itu yang dipakai, jadi isi juga `DEMO_ENABLED=true` di `.env.local`.
 
 ## Struktur
 
