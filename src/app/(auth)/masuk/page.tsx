@@ -1,6 +1,8 @@
 import { Stitch } from "@/components/ui/Stitch";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
+import { DemoSignInButton } from "@/features/demo/components/DemoSignInButton";
 import { MotifGlyph, type MotifPaint } from "@/features/mood/components/Motif";
+import { getServerEnv } from "@/lib/env";
 
 export const metadata = { title: "masuk · feelette" };
 
@@ -37,6 +39,8 @@ export default async function SignInPage({ searchParams }: PageProps<"/masuk">) 
           </p>
         )}
         <GoogleSignInButton />
+        {/* DEMO-1: tombol sekunder di bawah tombol Google (docs/design/README.md) */}
+        {getServerEnv().DEMO_ENABLED && <DemoSignInButton />}
         {deniedAccess && (
           <p role="alert" className="text-center text-sm text-danger">
             akun ini tidak punya akses ke feelette.

@@ -65,8 +65,7 @@ feelette/
 │  │  ├─ auth/callback/route.ts
 │  │  ├─ api/
 │  │  │  ├─ health/route.ts
-│  │  │  ├─ export/route.ts            # (S)
-│  │  │  └─ cron/cleanup-demo/route.ts # (fase 7)
+│  │  │  └─ export/route.ts   # (S)
 │  │  ├─ layout.tsx            # <html data-theme>, font, metadata PWA
 │  │  ├─ error.tsx
 │  │  └─ not-found.tsx
@@ -86,7 +85,7 @@ feelette/
 │  │  ├─ supabase/
 │  │  │  ├─ server.ts          # createServerClient (cookies) + createProxyClient untuk proxy.ts
 │  │  │  ├─ client.ts          # createBrowserClient
-│  │  │  ├─ admin.ts           # klien secret key — HANYA untuk cron/skrip
+│  │  │  ├─ admin.ts           # klien secret key — HANYA untuk skrip
 │  │  │  └─ types.ts           # hasil generate
 │  │  ├─ allowlist.ts          # isAllowedEmail (dipakai callback dan session.ts)
 │  │  ├─ session.ts            # requireUser(), requireUnlockedUser()
@@ -104,7 +103,7 @@ feelette/
 ├─ docs/                       # PRD.md, SYSTEM_DESIGN.md, ARCHITECTURE.md, ROADMAP.md
 │  └─ design/                  # mockup final: terang/ & malam/ (PNG + HTML) + README.md
 ├─ AGENTS.md
-├─ vercel.json                 # region + cron (fase 7)
+├─ vercel.json                 # region fungsi
 └─ .env.example
 ```
 
@@ -122,8 +121,8 @@ app/ (route, layout) ──► features/*/components ──► components/ui
 
 - `app/` hanya merangkai halaman. Query selalu lewat `features/*/queries.ts`, tidak langsung di `page.tsx`.
 - `components/ui` tidak boleh mengimpor dari `features/`.
-- `lib/supabase/admin.ts` (secret key) **hanya** boleh diimpor oleh `app/api/cron/*` dan skrip di `scripts/`. Pasang `import "server-only"` di file ini.
-- Klien browser (`lib/supabase/client.ts`) hanya dipakai untuk `signInWithOAuth`. Sisanya lewat server.
+- `lib/supabase/admin.ts` (secret key) **hanya** boleh diimpor oleh skrip di `scripts/` (tidak ada route cron: pembersihan tamu demo memakai `pg_cron`). Pasang `import "server-only"` di file ini.
+- Klien browser (`lib/supabase/client.ts`) hanya dipakai untuk `signInWithOAuth` dan `signInAnonymously` (mode demo, supaya batas per IP berlaku per pengunjung). Sisanya lewat server.
 
 ---
 
@@ -190,11 +189,10 @@ Komponen cukup memakai kelas seperti `bg-card text-ink border-ink font-hand`. **
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | klien + server | ya | URL proyek Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | klien + server | ya | kunci publishable (`sb_publishable_...`); kunci lain ditolak |
-| `SUPABASE_SECRET_KEY` | server saja | saat klien admin dibuat | kunci secret (`sb_secret_...`), hanya untuk cron/skrip |
+| `SUPABASE_SECRET_KEY` | server saja | saat klien admin dibuat | kunci secret (`sb_secret_...`), hanya untuk skrip |
 | `NEXT_PUBLIC_SITE_URL` | klien + server | ya | mis. `https://feelette.vercel.app`, untuk `redirectTo` OAuth |
 | `ALLOWED_EMAILS` | server | ya | daftar email dipisah koma, mis. `kamu@gmail.com` (disimpan huruf kecil) |
 | `PIN_COOKIE_SECRET` | server | ya | minimal 32 karakter acak, untuk tanda tangan `fl_unlock` |
-| `CRON_SECRET` | server | tidak (fase 7) | melindungi `/api/cron/*` |
 | `E2E_PASSWORD` | proses Playwright | hanya dev & CI | password akun fiktif `e2e@feelette.test`; tidak dibaca aplikasi, jangan diisi di produksi |
 | `DEMO_ENABLED` | server | tidak, bawaan `false` | (fase 7) `true` untuk menampilkan tombol "coba demo"; dibaca di server saat merender `/masuk` |
 
@@ -241,7 +239,7 @@ branch feat/* ─► PR ─► Vercel Preview + CI (lint, typecheck, unit)
 | Backup | ekspor JSON dari aplikasi + `supabase db dump` mingguan ke penyimpanan pribadi |
 | Log | Vercel Logs + Supabase Logs; isi entri tidak pernah dilog |
 | Proyek dijeda | Jika tidak dipakai lebih dari seminggu, aktifkan lagi dari dashboard Supabase |
-| Cron | (fase 7) Vercel Cron harian ke `/api/cron/cleanup-demo` |
+| Cron | (fase 7) `pg_cron` harian di Supabase menjalankan `cleanup_demo_users()` |
 
 ---
 

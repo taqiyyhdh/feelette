@@ -207,6 +207,7 @@ export type Database = {
           retry_after: number
         }[]
       }
+      cleanup_demo_users: { Args: Record<PropertyKey, never>; Returns: number }
       has_pin: { Args: Record<PropertyKey, never>; Returns: boolean }
       monthly_recap: {
         Args: { month: string }

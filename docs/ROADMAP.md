@@ -251,24 +251,20 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 
 **Tujuan:** HRD bisa mencoba aplikasi tanpa akun.
 **Branch:** `fase-7-demo`
-**Persiapan manual:** aktifkan *Anonymous sign-ins* dan CAPTCHA (Turnstile) di Supabase.
+**Persiapan manual:** aktifkan *Anonymous sign-ins* **dan** *Allow new users to sign up* di Supabase (`feelette-dev` dan produksi); tanpa sign up, login tamu ditolak `signup_disabled` (SYSTEM_DESIGN §4.1). Isi `DEMO_ENABLED=true` di env Vercel saat demo siap dibuka.
+**Versi sederhana (keputusan pemilik, 2026-12-23):** tanpa CAPTCHA (cukup batas bawaan Supabase per IP; CAPTCHA ditambahkan bila ada penyalahgunaan), tanpa kolom baru (tamu dikenali dari `is_anonymous` di JWT), tanpa batas jumlah entri, dan pembersihan lewat `pg_cron` di database, bukan route cron + secret key.
 
-- [ ] **7.1** `feat(demo): tombol coba demo dan login tamu (DEMO-1)`
-  - Kerjakan: tombol di `/masuk` (muncul jika `DEMO_ENABLED`), `signInAnonymously` + CAPTCHA, tamu dikecualikan dari cek `ALLOWED_EMAILS`
-  - Selesai bila: klik "coba demo" membuat sesi tamu
-- [ ] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`
-  - Kerjakan: `features/demo/seed.ts` (±20 entri, 9 mood, 2 bulan terakhir, beberapa tag, satu entri "setahun lalu"), `is_demo = true`, PIN `2468` ditampilkan di `/kunci`
+- [x] **7.1** `feat(demo): tombol coba demo dan login tamu (DEMO-1)`
+  - Kerjakan: tombol di `/masuk` (muncul jika `DEMO_ENABLED`); `signInAnonymously` dipanggil dari browser supaya batas per IP berlaku per pengunjung; tamu (`is_anonymous` di JWT) dikecualikan dari cek `ALLOWED_EMAILS` di `/auth/callback`, `proxy.ts`, dan `requireUser()`, hanya selama `DEMO_ENABLED`
+  - Selesai bila: klik "coba demo" membuat sesi tamu; dengan `DEMO_ENABLED=false` sesi tamu ditolak
+- [x] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`
+  - Kerjakan: `features/demo/seed.ts` (±20 entri, 9 mood, 2 bulan terakhir, beberapa tag, satu entri "setahun lalu") ditulis dengan sesi tamu sendiri (tunduk RLS, tanpa secret key); PIN `2468` lewat `set_pin` dan ditampilkan di `/kunci`; "lupa PIN" disembunyikan untuk tamu
   - Selesai bila: kalender dan rekap tamu langsung terisi
-- [ ] **7.3** `feat(demo): spanduk mode demo dan pembatasan (DEMO-4)`
-  - Kerjakan: `DemoBanner`, matikan ekspor untuk `is_demo`, batas 100 entri
-  - Selesai bila: spanduk tampil di semua halaman tamu
-- [ ] **7.4** `feat(demo): pembersihan akun tamu otomatis (DEMO-5)`
-  - Kerjakan: `/api/cron/cleanup-demo` (dilindungi `CRON_SECRET`, pakai `lib/supabase/admin.ts`), cron harian di `vercel.json`
-  - Selesai bila: tamu > 3 hari terhapus beserta datanya
-- [ ] **7.5** `test(demo): tamu tidak bisa mengakses data pemilik (DEMO-6)`
-  - Kerjakan: test pgTAP + E2E sesi tamu
-  - Selesai bila: test lulus
-- [ ] **7.6** `docs: tautan demo di readme`
-  - Selesai bila: README menampilkan tombol "coba demo"
+- [x] **7.3** `feat(demo): spanduk, pembatasan, dan pembersihan tamu (DEMO-4, DEMO-5)`
+  - Kerjakan: `DemoBanner` di semua halaman tamu; ekspor dimatikan untuk tamu (tombol disembunyikan dan `/api/export` menolak); migrasi fungsi `cleanup_demo_users()` (tidak bisa dipanggil klien) yang menghapus auth user anonim > 3 hari, dijadwalkan harian dengan `pg_cron`; `CRON_SECRET` dihapus dari `.env.example` dan `env.ts`; test pgTAP pembersihan
+  - Selesai bila: spanduk tampil di semua halaman tamu, dan tamu > 3 hari terhapus beserta datanya (dibuktikan test pgTAP)
+- [x] **7.4** `test(demo): tamu tidak bisa mengakses data pemilik (DEMO-6)`
+  - Kerjakan: test pgTAP + E2E sesi tamu (masuk → kunci → beranda berisi data contoh, ekspor tidak ada); tautan "coba demo" di README
+  - Selesai bila: test lulus dan README menampilkan tautan "coba demo"
 
 **Fase selesai bila:** pengunjung bisa mencoba semua fitur inti dalam < 30 detik tanpa akun.

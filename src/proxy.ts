@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAllowedEmail } from "@/lib/allowlist";
+import { hasAccess } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createProxyClient } from "@/lib/supabase/server";
 import { createUnlockCookie, readUnlock, UNLOCK_COOKIE } from "@/lib/unlock-cookie";
@@ -46,7 +46,7 @@ export async function proxy(request: NextRequest) {
 
   // lapis daftar izin ketiga (SYSTEM_DESIGN §4.1): di proxy cookie bisa dihapus,
   // tidak seperti requireUser() yang dipanggil dari Server Component
-  if (claims && !isAllowedEmail(claims.email, getServerEnv().ALLOWED_EMAILS)) {
+  if (claims && !hasAccess(claims, getServerEnv())) {
     await supabase.auth.signOut({ scope: "local" });
     return isPublic ? response() : redirectTo("/masuk?galat=akses", request, response());
   }

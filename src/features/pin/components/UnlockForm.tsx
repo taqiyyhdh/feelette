@@ -22,7 +22,7 @@ const ERRORS = {
 };
 
 // AUTH-4, AUTH-5, AUTH-6. next sudah disaring server (safeNextPath) dan disaring lagi di action
-export function UnlockForm({ next }: { next: string }) {
+export function UnlockForm({ next, demoPin }: { next: string; demoPin?: string }) {
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
   const lockout = useCountdown();
@@ -48,8 +48,12 @@ export function UnlockForm({ next }: { next: string }) {
     <PinScreen
       top={<MotifGlyph name="crescent" size={70} paint={MOON_PAINT} className="stroke-logo-line" />}
       title="feelette terkunci"
-      subtitle="masukkan PIN untuk membuka diary"
-      footer={<ForgotPinButton />}
+      subtitle={
+        demoPin
+          ? `masukkan PIN demo ${demoPin} untuk membuka diary`
+          : "masukkan PIN untuk membuka diary"
+      }
+      footer={demoPin ? undefined : <ForgotPinButton />}
     >
       <PinEntry
         value={pin.value}

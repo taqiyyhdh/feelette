@@ -25,7 +25,7 @@ Supabase
 Prinsip:
 
 - **Keamanan di database.** Setiap tabel memakai RLS `user_id = auth.uid()`. Bug di kode aplikasi pun tidak bisa membuka data milik orang lain.
-- **Server-first.** Data dibaca di Server Components dan ditulis lewat Server Actions, dengan klien Supabase yang membawa sesi pengguna. Kunci *secret* (service role) hanya dipakai di skrip seed dan pembersihan demo, tidak pernah di request pengguna biasa.
+- **Server-first.** Data dibaca di Server Components dan ditulis lewat Server Actions, dengan klien Supabase yang membawa sesi pengguna. Kunci *secret* (service role) hanya untuk skrip di `scripts/`, tidak pernah di request pengguna. Mode demo pun tidak memakainya: data contoh ditulis dengan sesi tamu, pembersihan berjalan di database lewat `pg_cron`.
 - **Satu sumber kebenaran untuk "hari".** Tanggal dikonversi ke WIB di aplikasi lalu disimpan sebagai `date_key date`.
 
 ---
@@ -161,6 +161,7 @@ grant select, insert, update, delete on table entries, tags, entry_tags to authe
 | `change_pin(old_pin text, new_pin text)` | `security definer` | Memeriksa PIN lama lewat `verify_pin` (ikut batas percobaan yang sama), lalu mengganti hash. Mengembalikan `(ok, retry_after)` |
 | `has_pin()` | `security definer` | `true/false` untuk pengalihan ke `/pin/buat` |
 | `reset_pin()` | `security definer` | Dipanggil saat "lupa PIN" setelah login ulang |
+| `cleanup_demo_users()` | `security definer` | Fase 7 (DEMO-5): menghapus `auth.users` anonim berumur > 3 hari (data ikut terhapus lewat `on delete cascade`), mengembalikan jumlah yang dihapus. `execute` dicabut dari `public`, `anon`, `authenticated`; hanya dijalankan `pg_cron` (job `cleanup-demo-users`, `0 19 * * *` UTC = 02.00 WIB) |
 | `calendar_month(month date)` | `security invoker` | `date_key, mood, entry_id` entri terakhir per hari (id untuk membuka entri saat tanggal diketuk) |
 | `monthly_recap(month date)` | `security invoker` | satu baris `(total, mood_counts jsonb, top_tags jsonb, date_keys date[])`: jumlah entri, jumlah per mood, 3 tag teratas `[{name, count}]`, daftar `date_key` unik untuk streak. Grup positif/netral/berat dihitung di TS dari `mood_counts` (`MOOD_GROUP`) |
 
@@ -234,7 +235,6 @@ Pola setiap action:
 | `/auth/callback` | tukar `code` → sesi, cek daftar izin email, `reset_pin` bila ada penanda `fl_lupa_pin`, arahkan ke `/pin/buat` atau `/kunci` |
 | `/api/health` | `{ ok: true }` tanpa data pengguna |
 | `/api/export` (S) | unduh JSON semua entri milik pengguna (`feelette-<tanggal WIB>.json`, `Cache-Control: no-store`). Isi: `{ app, version: 1, exportedAt, entries[] (lama → baru, tag sebagai nama, tanpa `user_id`), tags[] }` (`src/features/export/format.ts`). Dibaca per 1000 baris. Wajib sesi + PIN terbuka |
-| `/api/cron/cleanup-demo` (fase 7) | hapus akun tamu > 3 hari; dilindungi `CRON_SECRET` |
 
 ---
 
@@ -254,8 +254,8 @@ Pola setiap action:
 
 Dua lapis pembatasan:
 
-1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user.
-2. **Aplikasi:** `ALLOWED_EMAILS` (`isAllowedEmail` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini.
+1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user. **Mulai fase 7, pengaturan ini dinyalakan lagi** karena login tamu (`signInAnonymously`) ikut ditolak (`422 signup_disabled`) bila sign up mati. Keputusan pemilik (2026-12-23): yang menjaga akses hanya lapis kedua. Akun Google asing yang mencoba masuk tetap tercatat di `auth.users` (dan `profiles` lewat trigger), tapi langsung dikeluarkan dan tidak pernah bisa membaca data siapa pun (RLS).
+2. **Aplikasi:** `ALLOWED_EMAILS` (`hasAccess` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini, hanya selama `DEMO_ENABLED` bernilai `true`.
 
 ### 4.2 Kunci PIN
 
@@ -314,15 +314,21 @@ profiles.mood_theme && halaman entri         ─► <div data-mood="cemas">
 ### 4.5 Mode demo (fase 7)
 
 ```
-/masuk ─ "coba demo"
-   └─► supabase.auth.signInAnonymously()
-         └─► server: seedDemo(user) — profil is_demo=true, PIN 2468, ±20 entri contoh
+/masuk ─ "coba demo" (tampil bila DEMO_ENABLED)
+   └─► browser: supabase.auth.signInAnonymously()
+         └─► server action: seedDemo() dengan sesi tamu (tunduk RLS)
+               — profil is_demo=true, PIN 2468 lewat set_pin, ±20 entri contoh
                └─► /kunci (PIN demo ditampilkan)
-Vercel Cron harian ─► /api/cron/cleanup-demo ─► hapus auth user anonim berumur > 3 hari
-                                               (data ikut terhapus lewat on delete cascade)
+pg_cron 02.00 WIB ─► cleanup_demo_users() ─► hapus auth user anonim berumur > 3 hari
+                                          (data ikut terhapus lewat on delete cascade)
 ```
 
-Pengamanan tambahan: CAPTCHA Supabase (Turnstile) pada sign-in anonim, ekspor dimatikan untuk `is_demo`, dan batas maks. 100 entri per tamu.
+- `signInAnonymously` dipanggil dari browser, bukan dari server, supaya batas login tamu per IP dari Supabase berlaku per pengunjung, bukan per server Vercel.
+- `seedDemo()` (`features/demo/actions.ts`) hanya untuk tamu, dan dilewati bila `has_pin()` sudah `true`. `insertDemoData()` (`features/demo/seed.ts`) menghapus dulu entri dan tag milik tamu itu (sisa seed yang gagal; tamu tanpa PIN belum pernah bisa membuka diary), lalu menulis tag, entri, `entry_tags`, `is_demo`, dan terakhir `set_pin`. Karena itu `has_pin() = true` berarti seed sudah lengkap. Entri dibentuk lewat `toEntryInsert` yang sama dengan `createEntry`; satu entri selalu "hari ini" supaya rekap bulan berjalan tidak kosong.
+- Semua pengecekan tamu memakai `is_anonymous` dari JWT. Kolom `profiles.is_demo` hanya penanda data, karena kolom profil bisa diubah pemiliknya sendiri.
+- `cleanup_demo_users()` bukan fungsi API: `execute` dicabut dari `public`, `anon`, dan `authenticated`, dan hanya dijalankan jadwal `pg_cron`.
+- `DemoBanner` ("mode demo · data akan dihapus otomatis") dirender layout `(app)` dan `/kunci` bila `requireUser().user.isGuest`, jadi tampil di semua halaman tamu.
+- Pembatasan untuk tamu: ekspor dimatikan (tombol disembunyikan dan `/api/export` menolak), "lupa PIN" disembunyikan (tamu tidak punya akun Google untuk masuk ulang) dan diganti teks PIN demo di `/kunci`. Tanpa CAPTCHA dan tanpa batas jumlah entri (lihat PRD §5.6).
 
 ---
 
@@ -443,7 +449,7 @@ Ketiganya dari Google Fonts (lisensi OFL), dimuat lewat `next/font` agar self-ho
 ## 8. Keamanan & privasi
 
 - **RLS di semua tabel** adalah lapis utama. Setiap migrasi baru wajib menyertakan policy.
-- Kunci `SUPABASE_SECRET_KEY` hanya ada di env server Vercel, untuk cron pembersihan demo dan skrip seed. Kunci ini tidak pernah diimpor oleh kode yang bisa sampai ke klien.
+- Kunci `SUPABASE_SECRET_KEY` hanya untuk skrip di `scripts/` dan tidak dibutuhkan mode demo. Kunci ini tidak pernah diimpor oleh kode yang bisa sampai ke klien.
 - PIN di-hash di Postgres (`pgcrypto` bcrypt). Tabel `user_pins` tidak punya policy, sehingga tidak bisa dibaca dari klien.
 - Cookie `fl_unlock` dan `fl_theme`: `httpOnly`, `secure` (di produksi), `sameSite=lax`.
 - Tidak ada isi entri di log, URL, atau analytics. Query pencarian juga tidak dicatat.

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isAllowedEmail } from "@/lib/allowlist";
+import { hasAccess } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { takeForgotPin } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      if (isAllowedEmail(data.user.email, getServerEnv().ALLOWED_EMAILS)) {
+      if (hasAccess(data.user, getServerEnv())) {
         // lupa PIN (AUTH-6): baru sekarang PIN lama dihapus, setelah masuk ulang dengan Google
         if (await takeForgotPin()) {
           await supabase.rpc("reset_pin");

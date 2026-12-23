@@ -34,5 +34,8 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // demo.spec.ts butuh tombol "coba demo"; env proses mengalahkan nilai di .env.local.
+    // server yang dipakai ulang (npm run dev sendiri) harus memakai DEMO_ENABLED=true juga
+    env: { DEMO_ENABLED: "true" },
   },
 });

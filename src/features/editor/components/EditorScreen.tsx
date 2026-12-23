@@ -95,7 +95,7 @@ export function EditorScreen({ entry, allTags }: { entry: EntryDetail; allTags: 
   }
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-[calc(100dvh-var(--demo-banner-h,0px))] flex-col">
       <header className="flex items-center justify-between gap-3 px-3.5 pt-[50px] pb-2.5">
         <button
           type="button"

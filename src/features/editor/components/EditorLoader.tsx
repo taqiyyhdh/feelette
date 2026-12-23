@@ -9,7 +9,7 @@ import type { Tag } from "@/features/tags/queries";
 const EditorScreen = dynamic(() => import("./EditorScreen").then((m) => m.EditorScreen), {
   ssr: false,
   loading: () => (
-    <div aria-hidden="true" className="flex h-dvh flex-col">
+    <div aria-hidden="true" className="flex h-[calc(100dvh-var(--demo-banner-h,0px))] flex-col">
       <div className="h-[104px]" />
       <div className="mx-3 flex flex-1 flex-col gap-3 rounded-[22px] border-[1.5px] border-line bg-notebook px-12 pt-5">
         <div className="h-[30px] w-40 rounded-full bg-soft" />
