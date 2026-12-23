@@ -239,7 +239,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **6.3** `docs: readme dengan screenshot dan cara menjalankan`
   - Kerjakan: README (deskripsi, fitur, screenshot terang & malam, stack, cara setup lokal, tautan docs), GIF singkat alur menulis
   - Selesai bila: orang lain bisa menjalankan proyek hanya dengan membaca README
-- [ ] **6.4** `chore(release): v1.0.0`
+- [x] **6.4** `chore(release): v1.0.0`
   - Kerjakan: `git tag v1.0.0`, catatan rilis di GitHub
   - Selesai bila: tag dan rilis tersedia
 
