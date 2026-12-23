@@ -4,7 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { updateSettings } from "../actions";
-import { formatReminder } from "../schema";
+import { formatReminder } from "../options";
 import { SETTING_ROW, SettingError, SettingText, SettingValue } from "./SettingsSection";
 
 const LABEL = "pengingat menulis";

@@ -9,7 +9,8 @@ import { cx } from "@/lib/cx";
 import { searchArchive } from "../actions";
 import { groupByMonth } from "../group";
 import type { ArchivePage } from "../queries";
-import { MAX_QUERY, type ArchiveFilters } from "../schema";
+import { MAX_QUERY } from "../limits";
+import type { ArchiveFilters } from "../schema";
 import { ArchiveCard } from "./ArchiveCard";
 
 function merge(current: ArchivePage, next: ArchivePage): ArchivePage {

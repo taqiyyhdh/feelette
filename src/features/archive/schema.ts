@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { MOODS, type Mood } from "@/features/mood/constants";
 
-export const ARCHIVE_PAGE_SIZE = 20;
-export const MAX_QUERY = 100;
+import { ARCHIVE_PAGE_SIZE, MAX_QUERY } from "./limits";
+
+export { ARCHIVE_PAGE_SIZE, MAX_QUERY };
 
 // kursor paginasi: entri terakhir yang sudah tampil (urutan entry_at, lalu id)
 export const archiveCursorSchema = z.object({

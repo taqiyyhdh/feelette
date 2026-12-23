@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { createPin } from "../actions";
 import { usePinInput } from "../hooks/usePinInput";
-import { isWeakPin } from "../schema";
+import { isWeakPin } from "../weak-pin";
 import { PinEntry } from "./PinEntry";
 import { PinScreen } from "./PinScreen";
 import { Steps } from "./Steps";

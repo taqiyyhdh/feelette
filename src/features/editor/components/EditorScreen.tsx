@@ -9,7 +9,7 @@ import { formatTimeWIB } from "@/lib/date";
 import { countWords, extractText } from "@/features/entries/content-text";
 import type { EntryDetail } from "@/features/entries/queries";
 import { MoodSheet } from "@/features/entries/components/MoodSheet";
-import { MAX_TITLE } from "@/features/entries/schema";
+import { MAX_TITLE } from "@/features/entries/limits";
 import type { Mood } from "@/features/mood/constants";
 import { setEntryTags } from "@/features/tags/actions";
 import type { Tag } from "@/features/tags/queries";

@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { changePin, checkPin, type PinActionError } from "../actions";
 import { useCountdown } from "../hooks/useCountdown";
 import { usePinInput } from "../hooks/usePinInput";
-import { isWeakPin } from "../schema";
+import { isWeakPin } from "../weak-pin";
 import { LockoutMessage } from "./LockoutMessage";
 import { PinEntry } from "./PinEntry";
 import { PinScreen } from "./PinScreen";

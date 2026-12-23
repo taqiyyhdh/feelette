@@ -19,10 +19,13 @@ const gochiHand = Gochi_Hand({
   variable: "--font-gochi",
 });
 
+// tidak di-preload (5.6): hanya dipakai isi entri dan kartu prompt, bukan elemen LCP
+// (judul tulisan tangan); berkas variable dengan sumbu opsz ±66 KB
 const fraunces = Fraunces({
   subsets: ["latin"],
   axes: ["opsz"],
   display: "swap",
+  preload: false,
   variable: "--font-fraunces",
 });
 

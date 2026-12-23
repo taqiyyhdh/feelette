@@ -117,6 +117,8 @@ for (const { theme, mood, check } of THEMES) {
     await dialog.getByRole("button", { name: "hapus" }).click();
     await page.waitForURL("**/arsip");
     expect((await page.goto(`/entri/${id}`))?.status()).toBe(404);
+    // tanpa loading.tsx di /entri/[id]: status 404 harus terkirim sebelum isi halaman (5.6)
+    expect((await page.goto(`/entri/${id}/edit`))?.status()).toBe(404);
   });
 }
 

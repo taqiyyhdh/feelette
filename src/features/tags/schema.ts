@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const MAX_TAG_LENGTH = 40;
+import { MAX_TAG_LENGTH } from "./limits";
+
+export { MAX_TAG_LENGTH };
 
 // "#Jalan Jalan " → "jalan-jalan": tag disimpan tanpa #, huruf kecil, spasi jadi "-"
 export function normalizeTagName(input: string): string {

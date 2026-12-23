@@ -139,6 +139,13 @@ app/ (route, layout) ──► features/*/components ──► components/ui
 
 State klien hanya untuk UI sementara (sheet terbuka, draf editor, hitungan kunci otomatis), tanpa Redux/Zustand. Setelah mutasi, data diperbarui lewat `revalidatePath`.
 
+Status muat dan performa (langkah 5.6):
+
+- `loading.tsx` bertema (`PageSkeleton`: kerangka kartu dengan jahitan, tanpa spinner) ada di `(tabs)`, `rekap`, dan `setahun-lalu`. Di kalender, judul bulan dikirim lebih dulu; kalender dan rekap menyusul lewat `<Suspense>`.
+- **Jangan memasang `loading.tsx` di `entri/[id]`** (atau segmen lain yang memanggil `notFound()`). Dengan streaming, status 200 sudah terkirim sebelum `notFound()` dipanggil, sehingga entri yang tidak ada tidak lagi menghasilkan 404 (AGENTS aturan 5). Ini dijaga test di `entry.spec.ts`.
+- Komponen klien tidak boleh mengimpor `schema.ts` (zod) kecuali `import type`. Konstanta dan fungsi murni yang dibutuhkan klien diletakkan di `limits.ts` / `options.ts` / `weak-pin.ts`.
+- Panel mood di beranda dan editor dimuat saat dibutuhkan (`next/dynamic` / `import()`). Fraunces tidak di-preload karena bukan font elemen LCP.
+
 ---
 
 ## 5. Tema di kode

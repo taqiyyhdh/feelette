@@ -1,6 +1,6 @@
 import { formatEntryChipWIB, fromDateTimeInputWIB, toDateTimeInputWIB } from "@/lib/date";
 import type { Mood } from "@/features/mood/constants";
-import { MAX_WEATHER } from "@/features/entries/schema";
+import { MAX_WEATHER } from "@/features/entries/limits";
 
 type EntryMetaChipsProps = {
   entryAt: string;

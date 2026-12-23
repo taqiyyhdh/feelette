@@ -213,7 +213,7 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 - [x] **5.4** `feat(pwa): manifest ikon dan service worker`
   - Kerjakan: `manifest.webmanifest`, ikon 192/512 + maskable, `theme_color` mengikuti tema, cache aset statis saja (bukan data entri)
   - Selesai bila: aplikasi bisa dipasang di Android/iOS
-- [ ] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
+- [x] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
   - Kerjakan: `@axe-core/playwright` di semua halaman (terang & malam), perbaiki temuan, `aria-label` tombol ikon
   - Selesai bila: 0 pelanggaran serius; Lighthouse Accessibility ≥ 90
 - [ ] **5.6** `perf: optimasi performa halaman`
