@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { isAllowedEmail } from "@/lib/allowlist";
+import { hasAccess } from "@/lib/allowlist";
 import { getServerEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { themeCookie } from "@/lib/theme";
@@ -25,7 +25,7 @@ export async function requireUser() {
   // lapis kedua bila pengecekan di /auth/callback terlewat (SYSTEM_DESIGN §4.1).
   // di Server Component cookie tidak bisa dihapus, tapi data tidak pernah dikembalikan
   // dan token tetap dicabut di Supabase
-  if (!isAllowedEmail(claims.email, getServerEnv().ALLOWED_EMAILS)) {
+  if (!hasAccess(claims, getServerEnv())) {
     await supabase.auth.signOut({ scope: "local" });
     redirect("/masuk?galat=akses");
   }

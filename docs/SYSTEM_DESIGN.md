@@ -253,8 +253,8 @@ Pola setiap action:
 
 Dua lapis pembatasan:
 
-1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user.
-2. **Aplikasi:** `ALLOWED_EMAILS` (`isAllowedEmail` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini, hanya selama `DEMO_ENABLED` bernilai `true`.
+1. **Supabase:** setelah akun pemilik terdaftar, matikan *Allow new users to sign up*. Akun Google baru tidak bisa membuat user. **Mulai fase 7, pengaturan ini dinyalakan lagi** karena login tamu (`signInAnonymously`) ikut ditolak (`422 signup_disabled`) bila sign up mati. Keputusan pemilik (2026-12-23): yang menjaga akses hanya lapis kedua. Akun Google asing yang mencoba masuk tetap tercatat di `auth.users` (dan `profiles` lewat trigger), tapi langsung dikeluarkan dan tidak pernah bisa membaca data siapa pun (RLS).
+2. **Aplikasi:** `ALLOWED_EMAILS` (`hasAccess` di `lib/allowlist.ts`) dicek di `/auth/callback`, di `proxy.ts` pada setiap request, dan di `requireUser()`, sebagai pengaman jika pengaturan pertama terlewat. Akun yang ditolak dikeluarkan dengan `signOut({ scope: 'local' })`, yang menghapus cookie sebelum menghubungi Supabase. Proxy adalah tempat yang pasti bisa menghapus cookie; `requireUser()` yang dipanggil dari Server Component hanya bisa memblokir. Tamu demo (fase 7) dikenali dari `is_anonymous` di JWT dan dikecualikan dari pengecekan ini, hanya selama `DEMO_ENABLED` bernilai `true`.
 
 ### 4.2 Kunci PIN
 

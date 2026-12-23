@@ -251,10 +251,10 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 
 **Tujuan:** HRD bisa mencoba aplikasi tanpa akun.
 **Branch:** `fase-7-demo`
-**Persiapan manual:** aktifkan *Anonymous sign-ins* di Supabase (`feelette-dev` dan produksi). Isi `DEMO_ENABLED=true` di env Vercel saat demo siap dibuka.
+**Persiapan manual:** aktifkan *Anonymous sign-ins* **dan** *Allow new users to sign up* di Supabase (`feelette-dev` dan produksi); tanpa sign up, login tamu ditolak `signup_disabled` (SYSTEM_DESIGN §4.1). Isi `DEMO_ENABLED=true` di env Vercel saat demo siap dibuka.
 **Versi sederhana (keputusan pemilik, 2026-12-23):** tanpa CAPTCHA (cukup batas bawaan Supabase per IP; CAPTCHA ditambahkan bila ada penyalahgunaan), tanpa kolom baru (tamu dikenali dari `is_anonymous` di JWT), tanpa batas jumlah entri, dan pembersihan lewat `pg_cron` di database, bukan route cron + secret key.
 
-- [ ] **7.1** `feat(demo): tombol coba demo dan login tamu (DEMO-1)`
+- [x] **7.1** `feat(demo): tombol coba demo dan login tamu (DEMO-1)`
   - Kerjakan: tombol di `/masuk` (muncul jika `DEMO_ENABLED`); `signInAnonymously` dipanggil dari browser supaya batas per IP berlaku per pengunjung; tamu (`is_anonymous` di JWT) dikecualikan dari cek `ALLOWED_EMAILS` di `/auth/callback`, `proxy.ts`, dan `requireUser()`, hanya selama `DEMO_ENABLED`
   - Selesai bila: klik "coba demo" membuat sesi tamu; dengan `DEMO_ENABLED=false` sesi tamu ditolak
 - [ ] **7.2** `feat(demo): isi data contoh untuk tamu (DEMO-2, DEMO-3)`

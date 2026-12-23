@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAllowedEmail } from "@/lib/allowlist";
+import { hasAccess, isAllowedEmail } from "@/lib/allowlist";
 
 // alamat fiktif; daftar sudah huruf kecil seperti hasil src/lib/env.ts
 const ALLOWED = ["kamu@gmail.com", "teman@contoh.id"];
@@ -34,5 +34,32 @@ describe("isAllowedEmail", () => {
 
   it("menolak semua email bila daftar kosong", () => {
     expect(isAllowedEmail("kamu@gmail.com", [])).toBe(false);
+  });
+});
+
+describe("hasAccess", () => {
+  const demoOff = { ALLOWED_EMAILS: ALLOWED, DEMO_ENABLED: false };
+  const demoOn = { ALLOWED_EMAILS: ALLOWED, DEMO_ENABLED: true };
+
+  it("akun biasa mengikuti daftar izin, apa pun DEMO_ENABLED", () => {
+    for (const env of [demoOff, demoOn]) {
+      expect(hasAccess({ email: "kamu@gmail.com", is_anonymous: false }, env)).toBe(true);
+      expect(hasAccess({ email: "kamu@gmail.com" }, env)).toBe(true);
+      expect(hasAccess({ email: "orang-lain@gmail.com", is_anonymous: false }, env)).toBe(false);
+    }
+  });
+
+  it("tamu anonim hanya diterima selama DEMO_ENABLED", () => {
+    expect(hasAccess({ email: "", is_anonymous: true }, demoOn)).toBe(true);
+    expect(hasAccess({ email: "", is_anonymous: true }, demoOff)).toBe(false);
+  });
+
+  it("tamu tetap ditolak saat demo mati walau membawa email yang diizinkan", () => {
+    expect(hasAccess({ email: "kamu@gmail.com", is_anonymous: true }, demoOff)).toBe(false);
+  });
+
+  it("akun tanpa email dan bukan tamu ditolak walau demo aktif", () => {
+    expect(hasAccess({ is_anonymous: false }, demoOn)).toBe(false);
+    expect(hasAccess({}, demoOn)).toBe(false);
   });
 });

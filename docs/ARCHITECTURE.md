@@ -122,7 +122,7 @@ app/ (route, layout) ──► features/*/components ──► components/ui
 - `app/` hanya merangkai halaman. Query selalu lewat `features/*/queries.ts`, tidak langsung di `page.tsx`.
 - `components/ui` tidak boleh mengimpor dari `features/`.
 - `lib/supabase/admin.ts` (secret key) **hanya** boleh diimpor oleh `app/api/cron/*` dan skrip di `scripts/`. Pasang `import "server-only"` di file ini.
-- Klien browser (`lib/supabase/client.ts`) hanya dipakai untuk `signInWithOAuth`. Sisanya lewat server.
+- Klien browser (`lib/supabase/client.ts`) hanya dipakai untuk `signInWithOAuth` dan `signInAnonymously` (mode demo, supaya batas per IP berlaku per pengunjung). Sisanya lewat server.
 
 ---
 
