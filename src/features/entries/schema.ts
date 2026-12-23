@@ -4,12 +4,9 @@ import type { TablesInsert, TablesUpdate } from "@/lib/supabase/types";
 import { MOODS } from "@/features/mood/constants";
 import { countWords, extractText, type TipTapNode } from "./content-text";
 
-// batas entri (SYSTEM_DESIGN §5); judul juga dibatasi varchar(160) di database
-export const MAX_TITLE = 160;
-export const MAX_TEXT = 50_000;
-export const MAX_TAGS = 10;
-export const MAX_PROMPT = 200;
-export const MAX_WEATHER = 40;
+import { MAX_PROMPT, MAX_TAGS, MAX_TEXT, MAX_TITLE, MAX_WEATHER } from "./limits";
+
+export { MAX_PROMPT, MAX_TAGS, MAX_TEXT, MAX_TITLE, MAX_WEATHER };
 
 // hanya node dan mark yang diaktifkan di editor (ENT-5); selain ini ditolak server,
 // jadi renderer halaman baca cukup mengenal daftar ini

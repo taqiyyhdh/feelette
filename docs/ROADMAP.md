@@ -201,24 +201,25 @@ Tipe: `feat` fitur · `fix` perbaikan · `chore` setup/konfigurasi · `docs` dok
 **Tujuan:** pengaturan lengkap, tema malam, PWA, dan aksesibilitas.
 **Branch:** `fase-5-poles`
 
-- [ ] **5.1** `feat(settings): halaman pengaturan (SET-1, SET-2, SET-3, SET-5)`
+- [x] **5.1** `feat(settings): halaman pengaturan (SET-1, SET-2, SET-3, SET-5)`
   - Kerjakan: `/pengaturan` sesuai mockup, `updateSettings`, cookie `fl_theme`
   - Selesai bila: setiap toggle tersimpan dan bertahan setelah muat ulang
-- [ ] **5.2** `feat(theme): tema malam dan ikuti sistem (MOOD-4)`
+- [x] **5.2** `feat(theme): tema malam dan ikuti sistem (MOOD-4)`
   - Kerjakan: skrip inline anti-kedip, `data-theme` dari cookie, ukuran huruf lewat variabel CSS
   - Selesai bila: tidak ada kedipan tema saat halaman dibuka
-- [ ] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
+- [x] **5.3** `feat(export): ekspor semua entri ke json (SET-4)` · *Should*
   - Kerjakan: `/api/export`, tombol di pengaturan
   - Selesai bila: file JSON berisi semua entri + tag terunduh
-- [ ] **5.4** `feat(pwa): manifest ikon dan service worker`
+- [x] **5.4** `feat(pwa): manifest ikon dan service worker`
   - Kerjakan: `manifest.webmanifest`, ikon 192/512 + maskable, `theme_color` mengikuti tema, cache aset statis saja (bukan data entri)
   - Selesai bila: aplikasi bisa dipasang di Android/iOS
-- [ ] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
+- [x] **5.5** `fix(a11y): audit aksesibilitas dan kontras`
   - Kerjakan: `@axe-core/playwright` di semua halaman (terang & malam), perbaiki temuan, `aria-label` tombol ikon
   - Selesai bila: 0 pelanggaran serius; Lighthouse Accessibility ≥ 90
-- [ ] **5.6** `perf: optimasi performa halaman`
+- [x] **5.6** `perf: optimasi performa halaman`
   - Kerjakan: cek bundle, lazy-load editor, `loading.tsx` bertema
   - Selesai bila: Lighthouse Performance (mobile) ≥ 90
+  - Catatan (2026-12-23): 9 dari 10 halaman ≥ 90 (median 3 run, build produksi): masuk 93, beranda 94, kalender 95, rekap 98, setahun lalu 94, arsip 92, pengaturan 96, ganti PIN 98, baca entri 92. **Pengecualian: edit entri 89**, karena layar editor menunggu modul TipTap (±133 KB gzip). Target tidak diubah; pengecualian diterima pemilik.
 
 **Fase selesai bila:** semua kebutuhan **M** di PRD terpenuhi.
 

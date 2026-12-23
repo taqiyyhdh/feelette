@@ -89,7 +89,7 @@ export default async function ReadEntryPage({ params }: PageProps<"/entri/[id]">
           </div>
           <span
             data-mood={entry.mood}
-            className="ml-auto inline-flex items-center rounded-full border-[1.5px] border-line bg-mood-dot px-3 py-[3px] font-hand text-base text-on-mood"
+            className="ml-auto inline-flex items-center rounded-full border-[1.5px] border-line bg-mood-dot px-3 py-[3px] font-hand text-base text-mood-on-dot"
           >
             {entry.mood}
           </span>
@@ -118,7 +118,7 @@ export default async function ReadEntryPage({ params }: PageProps<"/entri/[id]">
 
         <aside className="mt-auto flex items-center gap-2.5 rounded-2xl border-[1.5px] border-dashed border-mood-accent bg-mood-note px-3.5 py-2.5">
           <Motif mood={profile.moodTheme ? entry.mood : "senang"} size={30} />
-          <p className="font-hand text-lg leading-tight text-mood-accent">
+          <p className="font-hand text-lg leading-tight text-mood-note-text">
             {ENCOURAGEMENT[MOOD_GROUP[entry.mood]]}
           </p>
         </aside>

@@ -79,7 +79,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // semua route kecuali aset Next, callback OAuth, health check, dan file statis
-    "/((?!_next/|auth/callback$|api/health$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
+    // semua route kecuali aset Next, callback OAuth, health check, service worker PWA, dan
+    // file statis (manifest dan ikon dipakai sebelum login, mis. saat memasang aplikasi)
+    "/((?!_next/|auth/callback$|api/health$|sw\\.js$|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)",
   ],
 };

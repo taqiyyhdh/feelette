@@ -16,7 +16,7 @@ export function MemoryCard({ entry }: { entry: Memory }) {
         <span className="grow font-hand text-[26px] leading-tight">
           {formatWIB(entry.entry_at, "d MMM yyyy")}
         </span>
-        <span className="inline-flex items-center rounded-full border-[1.5px] border-line bg-mood-dot px-3 py-[3px] font-hand text-[15px] text-on-mood">
+        <span className="inline-flex items-center rounded-full border-[1.5px] border-line bg-mood-dot px-3 py-[3px] font-hand text-[15px] text-mood-on-dot">
           {entry.mood}
         </span>
       </span>

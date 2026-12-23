@@ -7,9 +7,9 @@ import { Sheet } from "@/components/ui/Sheet";
 import { MOODS, type Mood } from "@/features/mood/constants";
 import { Motif } from "@/features/mood/components/Motif";
 import { createTag } from "@/features/tags/actions";
-import { MAX_TAG_LENGTH } from "@/features/tags/schema";
+import { MAX_TAG_LENGTH } from "@/features/tags/limits";
 import type { Tag } from "@/features/tags/queries";
-import { MAX_TAGS } from "../schema";
+import { MAX_TAGS } from "../limits";
 
 type MoodSheetProps = {
   open: boolean;
